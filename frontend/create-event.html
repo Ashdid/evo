@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Event - EvO</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Create an Event</h1>
+    <form id="event-form">
+      <label>Title <input type="text" id="title" required></label>
+      <label>Description <textarea id="description"></textarea></label>
+      <label>Date and time <input type="datetime-local" id="event_date" required></label>
+      <label class="check"><input type="checkbox" id="is_private"> Private event</label>
+      <button type="submit">Create Event</button>
+    </form>
+    <p id="message"></p>
+  </main>
+  <script src="/js/create-event.js"></script>
+</body>
+</html>
