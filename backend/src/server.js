@@ -7,6 +7,13 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../../frontend')));
 
+app.use('/api/events', require('./routes/events'));
+
+// any address like /e/5cf90320 shows the event page
+app.get('/e/:slug', (req, res) => {
+  res.sendFile(path.join(__dirname, '../../frontend/event.html'));
+});
+
 app.get('/api/health', async (req, res) => {
   try {
     await db.query('SELECT 1');
