@@ -4,7 +4,8 @@ const path = require('path');
 const db = require('./config/db');
 
 const app = express();
-app.use(express.json());
+app.use(express.json())
+app.use('/api/events', require('./routes/events'));
 app.use(express.static(path.join(__dirname, '../../frontend')));
 
 app.get('/api/health', async (req, res) => {
