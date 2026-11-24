@@ -30,4 +30,29 @@ router.post('/', async (req, res) => {
   }
 });
 
+// GET /api/events/:slug  -> open an event using its share link
+router.get('/:slug', async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      `SELECT id, title, description, event_date, venue_name, address,
+              directions, wifi_info, is_private
+       FROM Events WHERE share_slug = ?`,
+      [req.params.slug]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+
+    const event = rows[0];
+    if (event.is_private) {
+      return res.status(403).json({ error: 'This event is private' });
+    }
+
+    res.json(event);
+  } catch (err) {
+    res.status(500).json({ error: 'Could not load event' });
+  }
+});
+
 module.exports = router;
