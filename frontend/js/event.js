@@ -9,8 +9,17 @@ async function loadEvent() {
     const data = await res.json();
 
     if (!res.ok) {
-      document.getElementById('title').textContent = 'Oops';
-      document.getElementById('error').textContent = data.error;
+      if (res.status === 403) {
+        // private event: ask for the invite code
+        document.getElementById('title').textContent = 'This event is private';
+        document.getElementById('error').textContent = inviteCode
+          ? 'That invite code is not correct. Try again.'
+          : 'Enter your invite code to open it.';
+        document.getElementById('invite-form').hidden = false;
+      } else {
+        document.getElementById('title').textContent = 'Oops';
+        document.getElementById('error').textContent = data.error;
+      }
       return;
     }
 
@@ -23,5 +32,12 @@ async function loadEvent() {
     document.getElementById('error').textContent = 'Could not reach the server.';
   }
 }
+
+// when the guest types a code, reload the page with the code in the address
+document.getElementById('invite-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const code = document.getElementById('invite-input').value.trim();
+  window.location.href = '/e/' + slug + '?invite_code=' + encodeURIComponent(code);
+});
 
 loadEvent();
