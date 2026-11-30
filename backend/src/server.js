@@ -8,7 +8,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../../frontend')));
 app.use('/api/rsvp', require('./routes/rsvp'));
 app.use('/api/events', require('./routes/events'));
-
+app.use('/api/auth', require('./routes/auth'));
 // any address like /e/5cf90320 shows the event page
 app.get('/e/:slug', (req, res) => {
   res.sendFile(path.join(__dirname, '../../frontend/event.html'));
