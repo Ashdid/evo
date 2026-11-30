@@ -1,9 +1,11 @@
 // the address is like /e/5cf90320, so the slug is the 3rd piece
 const slug = window.location.pathname.split('/')[2];
+const inviteCode = new URLSearchParams(window.location.search).get('invite_code');
 
 async function loadEvent() {
   try {
-    const res = await fetch('/api/events/' + slug);
+    const url = '/api/events/' + slug + (inviteCode ? '?invite_code=' + encodeURIComponent(inviteCode) : '');
+    const res = await fetch(url);
     const data = await res.json();
 
     if (!res.ok) {
