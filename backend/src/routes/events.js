@@ -15,16 +15,17 @@ router.post('/', async (req, res) => {
     return res.status(400).json({ error: 'title and event_date are required' });
   }
 
-  // random text for the share link, like "a3f9c21b"
   const share_slug = crypto.randomBytes(4).toString('hex');
+  // only private events get an invite code, public events leave it empty
+  const invite_code = is_private ? crypto.randomBytes(4).toString('hex') : null;
 
   try {
     const [result] = await db.query(
-      `INSERT INTO Events (host_id, title, description, event_date, is_private, share_slug)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [TEMP_HOST_ID, title, description || null, event_date, is_private ? 1 : 0, share_slug]
+      `INSERT INTO Events (host_id, title, description, event_date, is_private, invite_code, share_slug)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [TEMP_HOST_ID, title, description || null, event_date, is_private ? 1 : 0, invite_code, share_slug]
     );
-    res.status(201).json({ id: result.insertId, share_slug, link: `/e/${share_slug}` });
+    res.status(201).json({ id: result.insertId, share_slug, link: `/e/${share_slug}`, invite_code });
   } catch (err) {
     res.status(500).json({ error: 'Could not create event' });
   }
@@ -35,7 +36,7 @@ router.get('/:slug', async (req, res) => {
   try {
     const [rows] = await db.query(
       `SELECT id, title, description, event_date, venue_name, address,
-              directions, wifi_info, is_private
+              directions, wifi_info, is_private, invite_code
        FROM Events WHERE share_slug = ?`,
       [req.params.slug]
     );
@@ -44,9 +45,14 @@ router.get('/:slug', async (req, res) => {
       return res.status(404).json({ error: 'Event not found' });
     }
 
-    const event = rows[0];
+    // take the invite code out, so it is never sent to the guest
+    const { invite_code, ...event } = rows[0];
+
     if (event.is_private) {
-      return res.status(403).json({ error: 'This event is private' });
+      const supplied = req.query.invite_code;
+      if (!supplied || supplied !== invite_code) {
+        return res.status(403).json({ error: 'This event is private' });
+      }
     }
 
     res.json(event);
