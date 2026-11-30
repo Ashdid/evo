@@ -78,3 +78,5 @@ router.post('/login', async (req, res) => {
     res.status(500).json({ error: 'Could not log in' });
   }
 });
+
+module.exports = router;
