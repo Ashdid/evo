@@ -15,6 +15,8 @@ async function loadEvent() {
     document.getElementById('title').textContent = data.title;
     document.getElementById('date').textContent = new Date(data.event_date).toLocaleString();
     document.getElementById('description').textContent = data.description || '';
+    document.getElementById('rsvp-link').href = '/rsvp.html?slug=' + slug;
+    document.getElementById('rsvp-box').hidden = false;
   } catch (err) {
     document.getElementById('error').textContent = 'Could not reach the server.';
   }
