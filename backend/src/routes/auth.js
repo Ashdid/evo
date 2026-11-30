@@ -41,3 +41,40 @@ router.post('/register', async (req, res) => {
 });
 
 module.exports = router;
+
+// POST /api/auth/login
+router.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ error: 'email and password are required' });
+  }
+
+  try {
+    const [rows] = await db.query(
+      'SELECT id, name, email, password_hash, role FROM Users WHERE email = ?',
+      [email]
+    );
+    const user = rows[0];
+
+    // check the password only if the user exists
+    let passwordOk = false;
+    if (user) {
+      passwordOk = await bcrypt.compare(password, user.password_hash);
+    }
+
+    // save every attempt, success or fail
+    await db.query(
+      'INSERT INTO LoginAttempts (email, success, ip_address) VALUES (?, ?, ?)',
+      [email, passwordOk ? 1 : 0, req.ip]
+    );
+
+    if (!passwordOk) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    res.status(200).json({ id: user.id, name: user.name, role: user.role });
+  } catch (err) {
+    res.status(500).json({ error: 'Could not log in' });
+  }
+});
