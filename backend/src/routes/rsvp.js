@@ -10,7 +10,7 @@ const VALID_STATUS = ['yes', 'no', 'maybe'];
 
 // POST /api/rsvp/:slug  -> a guest RSVPs to an event
 router.post('/:slug', async (req, res) => {
-  const { status, plus_one_count } = req.body;
+  const { status, plus_one_count, invite_code } = req.body;
   const plusOnes = plus_one_count === undefined ? 0 : Number(plus_one_count);
 
   if (!VALID_STATUS.includes(status)) {
@@ -23,7 +23,7 @@ router.post('/:slug', async (req, res) => {
 
   try {
     const [events] = await db.query(
-      'SELECT id, is_private FROM Events WHERE share_slug = ?',
+      'SELECT id, is_private, invite_code FROM Events WHERE share_slug = ?',
       [req.params.slug]
     );
     if (events.length === 0) {
@@ -31,9 +31,11 @@ router.post('/:slug', async (req, res) => {
     }
     const event = events[0];
     if (event.is_private) {
-      // invited guests are let in with an invite code (Task 3)
-      return res.status(403).json({ error: 'This event is private' });
-    }
+  // the guest must send the same code the host saved (case-sensitive)
+  if (!invite_code || invite_code !== event.invite_code) {
+    return res.status(403).json({ error: 'Wrong or missing invite code' });
+  }
+}
 
     // find this guest's row for this event, or create it
     let guestId;

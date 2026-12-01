@@ -12,14 +12,15 @@ form.addEventListener('submit', async (event) => {
     return;
   }
 
-  const status = form.elements['status'].value;
-  const plusOnes = Number(document.getElementById('plus-ones').value);
+const status = form.elements['status'].value;
+const plusOnes = Number(document.getElementById('plus-ones').value);
+const inviteCode = document.getElementById('invite-code').value.trim();
 
   try {
     const response = await fetch('/api/rsvp/' + encodeURIComponent(slug), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: status, plus_one_count: plusOnes })
+      body: JSON.stringify({ status: status, plus_one_count: plusOnes, invite_code: inviteCode })
     });
     const data = await response.json();
 
