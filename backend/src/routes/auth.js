@@ -72,11 +72,34 @@ router.post('/login', async (req, res) => {
     if (!passwordOk) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
+    req.session.userId = user.id;
 
     res.status(200).json({ id: user.id, name: user.name, role: user.role });
   } catch (err) {
     res.status(500).json({ error: 'Could not log in' });
   }
 });
+// POST /api/auth/logout
+router.post('/logout', (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      return res.status(500).json({ error: 'Could not log out' });
+    }
 
+    res.clearCookie('connect.sid');
+    res.json({ message: 'Logged out' });
+  });
+});
+
+// GET /api/auth/me
+router.get('/me', (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ loggedIn: false });
+  }
+
+  res.json({
+    loggedIn: true,
+    userId: req.session.userId
+  });
+});
 module.exports = router;
