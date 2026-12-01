@@ -9,7 +9,7 @@ const TEMP_HOST_ID = 1;
 
 // POST /api/events  -> create a new event
 router.post('/', async (req, res) => {
-  const { title, description, event_date, is_private } = req.body;
+    const { title, description, event_date, is_private, invite_code: custom_code } = req.body;
 
   if (!title || !event_date) {
     return res.status(400).json({ error: 'title and event_date are required' });
@@ -17,7 +17,18 @@ router.post('/', async (req, res) => {
 
   const share_slug = crypto.randomBytes(4).toString('hex');
   // only private events get an invite code, public events leave it empty
-  const invite_code = is_private ? crypto.randomBytes(4).toString('hex') : null;
+  let invite_code = null;
+  if (is_private) {
+    if (custom_code) {
+      // the host chose their own code: letters and numbers only, 6 to 20 characters
+      if (!/^[A-Za-z0-9]{6,20}$/.test(custom_code)) {
+        return res.status(400).json({ error: 'invite code must be 6 to 20 letters and numbers' });
+      }
+      invite_code = custom_code;
+    } else {
+      invite_code = crypto.randomBytes(4).toString('hex'); // random code
+    }
+  }
 
   try {
     const [result] = await db.query(
