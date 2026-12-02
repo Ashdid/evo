@@ -1,10 +1,25 @@
 require('dotenv').config();
 const express = require('express');
+const session = require('express-session');
 const path = require('path');
 const db = require('./config/db');
 
 const app = express();
 app.use(express.json());
+if (!process.env.SESSION_SECRET) {
+  throw new Error('SESSION_SECRET is missing in .env');
+}
+
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    maxAge: 1000 * 60 * 60 * 24
+  }
+}));
 app.use(express.static(path.join(__dirname, '../../frontend')));
 app.use('/api/rsvp', require('./routes/rsvp'));
 app.use('/api/events', require('./routes/events'));
@@ -19,9 +34,11 @@ app.get('/api/health', async (req, res) => {
     await db.query('SELECT 1');
     res.json({ status: 'ok', database: 'connected' });
   } catch (err) {
-    res.status(500).json({ status: 'error', database: 'not connected' });
-  }
+  console.error('DB error:', err.message);
+  res.status(500).json({ status: 'error', database: 'not connected' });
+} 
 });
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`EvO running on http://localhost:${PORT}`));
+
