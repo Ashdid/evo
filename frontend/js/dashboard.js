@@ -1,0 +1,31 @@
+const message = document.getElementById('message');
+
+// read the event id from the address, e.g. dashboard.html?event=5
+const eventId = new URLSearchParams(window.location.search).get('event');
+
+async function loadDashboard() {
+  if (!eventId) {
+    message.textContent = 'This link is missing the event id.';
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/rsvp/event/' + encodeURIComponent(eventId) + '/dashboard');
+    const data = await response.json();
+
+    if (!response.ok) {
+      message.textContent = data.error;
+      return;
+    }
+
+    document.getElementById('yes').textContent = data.yes;
+    document.getElementById('no').textContent = data.no;
+    document.getElementById('maybe').textContent = data.maybe;
+    document.getElementById('headcount').textContent = data.headcount;
+    document.getElementById('counts').hidden = false;
+  } catch (err) {
+    message.textContent = 'Could not reach the server. Is it running?';
+  }
+}
+
+loadDashboard();
