@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register - EvO</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Create an Account</h1>
+    <form id="register-form">
+      <label>Name <input type="text" id="name" required></label>
+      <label>Email <input type="email" id="email" required></label>
+      <label>Password <input type="password" id="password" minlength="8" required></label>
+      <label>I am a
+        <select id="role">
+          <option value="host">Host (I organize events)</option>
+          <option value="guest">Guest</option>
+          <option value="staff">Check-in staff</option>
+        </select>
+      </label>
+      <button type="submit">Register</button>
+    </form>
+    <p id="message"></p>
+  </main>
+  <script src="/js/register.js"></script>
+</body>
+</html>
