@@ -39,6 +39,7 @@ router.post('/register', async (req, res) => {
     res.status(500).json({ error: 'Could not register user' });
   }
 });
+
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
@@ -69,34 +70,43 @@ router.post('/login', async (req, res) => {
     if (!passwordOk) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
+
+    // remember who is logged in (Member 2 reads these two names)
     req.session.userId = user.id;
+    req.session.role = user.role;
 
     res.status(200).json({ id: user.id, name: user.name, role: user.role });
   } catch (err) {
     res.status(500).json({ error: 'Could not log in' });
   }
 });
+
 // POST /api/auth/logout
 router.post('/logout', (req, res) => {
-  req.session.destroy((err) => {
-    if (err) {
-      return res.status(500).json({ error: 'Could not log out' });
-    }
-
+  req.session.destroy(() => {
     res.clearCookie('connect.sid');
-    res.json({ message: 'Logged out' });
+    res.status(200).json({ message: 'Logged out' });
   });
 });
 
 // GET /api/auth/me
-router.get('/me', (req, res) => {
+router.get('/me', async (req, res) => {
   if (!req.session.userId) {
-    return res.status(401).json({ loggedIn: false });
+    return res.status(401).json({ error: 'Not logged in' });
   }
 
-  res.json({
-    loggedIn: true,
-    userId: req.session.userId
-  });
+  try {
+    const [rows] = await db.query(
+      'SELECT id, name, email, role FROM Users WHERE id = ?',
+      [req.session.userId]
+    );
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Not logged in' });
+    }
+    res.status(200).json(rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: 'Could not load user' });
+  }
 });
+
 module.exports = router;
