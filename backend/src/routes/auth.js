@@ -39,9 +39,6 @@ router.post('/register', async (req, res) => {
     res.status(500).json({ error: 'Could not register user' });
   }
 });
-
-module.exports = router;
-
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
