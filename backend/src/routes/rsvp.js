@@ -5,6 +5,8 @@ const router = express.Router();
 
 // Temporary: replace with the logged-in user (req.session.userId) when login is ready
 const TEMP_GUEST_ID = 2;
+// Temporary: replace with the logged-in host (req.session.userId) when login is wired in
+const TEMP_HOST_ID = 1;
 
 const VALID_STATUS = ['yes', 'no', 'maybe'];
 
@@ -69,6 +71,46 @@ router.post('/:slug', async (req, res) => {
     res.status(201).json({ id: result.insertId, status, plus_one_count: plusOnes });
   } catch (err) {
     res.status(500).json({ error: 'Could not save RSVP' });
+  }
+});
+// GET /api/rsvp/event/:eventId/dashboard  -> guest counts for the host
+router.get('/event/:eventId/dashboard', async (req, res) => {
+  try {
+    const [events] = await db.query(
+      'SELECT id, host_id FROM Events WHERE id = ?',
+      [req.params.eventId]
+    );
+    if (events.length === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+    // only the host of this event may see the numbers
+    if (events[0].host_id !== TEMP_HOST_ID) {
+      return res.status(403).json({ error: 'Only the host can see this' });
+    }
+
+    const [rows] = await db.query(
+      `SELECT r.status,
+              COUNT(*) AS guests,
+              SUM(r.plus_one_count) AS plus_ones
+       FROM RSVPs r
+       JOIN Guests g ON g.id = r.guest_id
+       WHERE g.event_id = ?
+       GROUP BY r.status`,
+      [req.params.eventId]
+    );
+
+    const counts = { yes: 0, no: 0, maybe: 0 };
+    let headcount = 0;
+    for (const row of rows) {
+      counts[row.status] = row.guests;
+      if (row.status === 'yes') {
+        headcount = row.guests + Number(row.plus_ones);
+      }
+    }
+
+    res.json({ event_id: events[0].id, ...counts, headcount });
+  } catch (err) {
+    res.status(500).json({ error: 'Could not load dashboard' });
   }
 });
 
