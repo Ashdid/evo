@@ -25,7 +25,6 @@ Last updated: 2 December 2026 (from the Member 1 and Member 3 reports)
 - [x] MySQL database with 8 tables (`database/schema.sql`)
 - [x] Express server and database connection (`/api/health`)
 - [x] Handoff guides for new members
-- [ ] Check the old branch `member_1` and delete it if it is not needed
 
 ---
 
@@ -40,8 +39,6 @@ Last updated: 2 December 2026 (from the Member 1 and Member 3 reports)
 - [ ] Session timeout
 - [ ] Role checks (`requireLogin`, `requireRole`)
 - [ ] Admin security log
-- [x] First test results committed (TC-AUTH-01 to 10, `docs/test-cases/auth-tests.md`)
-- [ ] Later test results (TC-AUTH-11 to 13, TC-UI-01 to 08) added for the final report
 
 ---
 
@@ -82,7 +79,6 @@ Last updated: 2 December 2026 (from the Member 1 and Member 3 reports)
 - [ ] Dashboard search and filter
 - [ ] Guest list CSV export
 - [ ] Replace the temporary guest and host ids with the logged-in user (login is merged, ready now)
-- [ ] Missing tests run and screenshots collected (TC-RSVP-13, TC-RSVP-15, dashboard page tests)
 
 ---
 
@@ -119,7 +115,6 @@ No report received yet.
 - [ ] Member 1's next task: she suggests role checks first (other modules need them), then the login attempt limit and session timeout
 - [ ] Lock time after 5 wrong password tries (not fixed in the proposal, Member 1 suggests 15 minutes)
 - [ ] Dashboard search and filter and CSV export: give to the optional fifth member, or keep with Member 3?
-- [ ] Old branch `member_1`: keep or delete?
 
 ---
 
