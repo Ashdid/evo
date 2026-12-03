@@ -57,7 +57,7 @@ Last updated: 2 December 2026 (from the Member 1 and Member 3 reports)
 
 **To do**
 - [ ] Pass the invite code from the event link to the RSVP page, so guests do not type it twice (one-line change in `event.js`)
-- [ ] Replace the temporary host with the logged-in user (login and sessions are merged, ready now)
+- [x] Replace the temporary host with the logged-in user (login and sessions are merged, ready now)
 - [ ] Venue info page (location, directions, Wi-Fi)
 - [ ] Announcements
 - [ ] Edit event
