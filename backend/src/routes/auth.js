@@ -6,7 +6,9 @@ const router = express.Router();
 
 // users can pick these roles; admin can never be chosen at registration
 const ALLOWED_ROLES = ['host', 'guest', 'staff'];
-
+// login limit: 5 wrong tries locks the login for 15 minutes
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCK_MINUTES = 15;
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
   const { name, email, password, role } = req.body;
@@ -49,6 +51,18 @@ router.post('/login', async (req, res) => {
   }
 
   try {
+    const [failed] = await db.query(
+    `SELECT COUNT(*) AS failures FROM LoginAttempts
+     WHERE email = ? AND success = 0
+     AND attempted_at > (NOW() - INTERVAL ${LOCK_MINUTES} MINUTE)`,
+    [email]
+  );
+
+  if (failed[0].failures >= MAX_FAILED_ATTEMPTS) {
+    return res.status(429).json({
+      error: 'Too many failed attempts. Please try again later.'
+    });
+  }
     const [rows] = await db.query(
       'SELECT id, name, email, password_hash, role FROM Users WHERE email = ?',
       [email]
