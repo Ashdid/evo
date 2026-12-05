@@ -13,19 +13,19 @@ Last updated: ____________________
 | Increment | Content | Status |
 |---|---|---|
 | 1 | Authentication, event creation, shareable link | Done |
-| 2 | RSVP with plus-one, host dashboard, venue info, announcements, VIP details | In progress (RSVP, invite code, dashboard and venue info done; announcements and VIP left) |
-| 3 | QR check-in with statistics, entry log, Event Extras (basic), final testing, report, demo | Not started (QR work is shared by Members 1, 2 and 3, see below) |
+| 2 | RSVP with plus-one, host dashboard, venue info, announcements, VIP details | Nearly done (VIP details left) |
+| 3 | QR check-in with statistics, entry log, Event Extras (basic), final testing, report, demo | In progress (Event Extras and entry log page done; QR creation, QR check-in and statistics left, shared by Members 1, 2 and 3) |
 
 ## Key dates
 
 | Day | Goal |
 |---|---|
-| Sat 5 to Mon 7 Dec | Core work merged: role checks, QR creation, QR check-in, Event Extras, entry log |
+| Sat 5 to Mon 7 Dec | Core work merged: role checks, QR creation, QR check-in, staff check-in page |
 | Tue 8 Dec | **Freeze new features.** Bug fixes only. Everyone runs their tests and takes screenshots |
 | Wed 9 Dec | Final report, UML diagrams, presentation, one full demo run |
 | Thu 10 Dec | Final demo |
 
-If time runs short, cut in this order: schedule page and countdown, admin security log, search and filter, CSV export. Cut items are shown as "not completed" or future work, never as finished.
+If time runs short, cut in this order: admin security log, search and filter, CSV export. Cut items are shown as "not completed" or future work, never as finished.
 
 ---
 
@@ -36,7 +36,7 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 **QR agreement (shared tables)**
 - **Member 3** creates a row in `QRCodes` when an RSVP with status "yes" is saved: `rsvp_id` = the new RSVP id, `code_token` = random 32 hex characters, `is_used` = 0. If a guest changes the answer away from "yes", the QR must be removed or disabled. "No" and "Maybe" get no QR. The QR image contains only the token text.
 - **Member 1** checks a scanned token: not found or wrong event gives `invalid`, already used gives `already_used`, otherwise set `is_used` = 1 and `used_at` = now, and the result is `allowed`. Every scan writes one row in `CheckInLogs` (`event_id`, `qr_code_id` empty if invalid, `staff_id`, `result`).
-- **Member 2** shows the entry log to the host (reads `CheckInLogs`).
+- **Member 2** shows the entry log to the host (reads `CheckInLogs`). Done.
 - **Statistics:** arrived = `QRCodes` with `is_used` = 1 for that event, compared with the Yes RSVPs.
 
 ---
@@ -45,9 +45,10 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 
 - [x] GitHub repository, folder structure, `.gitignore`, `.env.example`
 - [x] README with setup steps and team rules
-- [x] MySQL database with 8 tables (`database/schema.sql`)
+- [x] MySQL database with all tables (`database/schema.sql`)
 - [x] Express server and database connection (`/api/health`)
 - [x] Handoff guides for new members
+- [x] Database update guide for teammates (`database-update-guide.md`)
 - [ ] Check the old branch `member_1` and delete it if it is not needed
 
 ---
@@ -80,16 +81,18 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 - [x] Host manage page: share link, invite code, and edit form
 - [x] Venue info (location, directions, Wi-Fi): host adds it on the manage page, shown on the event page
 - [x] Edit event (manage page)
+- [x] Delete event (manage page)
+- [x] Announcements: host posts them on the manage page, shown on the event page
+- [x] Countdown to the event start on the event page
 - [x] RSVP form at the bottom of the event page: name and email, no login needed (integration with Member 3's route)
 - [x] A guest can change their RSVP with the same email (faculty feedback)
+- [x] Event Extras (basic): custom info and FAQ blocks, switched on or off by the host (took over from Member 4)
+- [x] Entry log for the host: page and route that list the scans from `CheckInLogs` (took over from Member 4). It fills up when Member 1's check-in is merged
 
 **To do**
-- [ ] Event Extras (basic): custom info section and FAQ on the event page (took over from Member 4)
-- [ ] Entry log for the host: list of scans from `CheckInLogs` (took over from Member 4)
-- [ ] Announcements
-- [ ] Delete event
-- [ ] Event schedule page and countdown (cut first if time runs short)
 - [ ] Write Event Management test results in a document
+- [ ] Final UML diagrams (use case, activity, class, sequence) for the final report
+- [ ] Final report, presentation, and demo rehearsal (with the team)
 
 ---
 
@@ -101,10 +104,10 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 - [x] Host dashboard route (Yes / No / Maybe counts and headcount)
 - [x] Host dashboard page
 - [x] RSVP route changed to name and email, and a second answer updates the first (done by the leader as integration; Member 3 pulls and reads it). The old `rsvp.html` page is no longer used
+- [ ] Replace the temporary host id in the dashboard route with the logged-in user (needed so the dashboard opens for events created now)
 - [ ] QR code created when an RSVP "yes" is saved, removed or disabled if the answer changes away from "yes", and shown to the guest (took over from Member 4)
 - [ ] Check-in statistics on the dashboard: arrived vs. RSVP'd (took over from Member 4)
 - [ ] VIP guest details (title, table number, notes)
-- [ ] Replace the temporary host id in the dashboard with the logged-in user
 - [ ] Dashboard search and filter (cut first if time runs short)
 - [ ] Guest list CSV export (cut first if time runs short)
 - [ ] Missing tests run and screenshots collected
@@ -143,7 +146,6 @@ No GitHub account and no work received. The faculty told Members 1, 2 and 3 to d
 
 The proposal lets him take small, independent tasks. If he is absent, the module owner does them.
 
-- [ ] Announcements and schedule page (from Member 2)
 - [ ] Guest list CSV export, dashboard search and filter (from Member 3)
 - [ ] Collecting test results for the testing report
 
@@ -151,7 +153,7 @@ The proposal lets him take small, independent tasks. If he is absent, the module
 
 ## Future work (not part of this version)
 
-Live chat, kids' games, real SMS or email sending, native mobile app, photo gallery, more Event Extras block types (such as polls), optional guest accounts linked by email with a "My RSVPs" page, and email verification for RSVPs.
+Live chat, kids' games, real SMS or email sending, native mobile app, photo gallery, more Event Extras block types (such as polls), a dedicated event schedule page (a host can show a schedule today as a custom info block), optional guest accounts linked by email with a "My RSVPs" page, and email verification for RSVPs.
 
 ---
 
@@ -165,4 +167,5 @@ Live chat, kids' games, real SMS or email sending, native mobile app, photo gall
 - Sessions are used for login (not JWT), as in the proposal.
 - The faculty told Members 1, 2 and 3 to divide Member 4's work. The split and the QR table agreement are above.
 - Guests RSVP with name and email, with no login. The same email can change its answer. Guest accounts and "My RSVPs" are future work. Known limit: emails are not verified.
-- Hosts create an event with a short form and then edit details (venue, etc.) on a manage page.
+- Hosts create an event with a short form and then edit details (venue, extras, announcements) on a manage page.
+- The countdown is done. A dedicated event schedule page is future work.
