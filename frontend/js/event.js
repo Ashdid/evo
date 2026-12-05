@@ -2,6 +2,14 @@
 const slug = window.location.pathname.split('/')[2];
 const inviteCode = new URLSearchParams(window.location.search).get('invite_code');
 
+// venue lines: [field from the server, id on the page]
+const venueFields = [
+  ['venue_name', 'venue-name'],
+  ['address', 'venue-address'],
+  ['directions', 'venue-directions'],
+  ['wifi_info', 'venue-wifi'],
+];
+
 async function loadEvent() {
   try {
     const url = '/api/events/' + slug + (inviteCode ? '?invite_code=' + encodeURIComponent(inviteCode) : '');
@@ -26,6 +34,18 @@ async function loadEvent() {
     document.getElementById('title').textContent = data.title;
     document.getElementById('date').textContent = new Date(data.event_date).toLocaleString();
     document.getElementById('description').textContent = data.description || '';
+
+    // venue info: show a line only when the host filled it in
+    let hasVenue = false;
+    venueFields.forEach(([field, id]) => {
+      if (data[field]) {
+        document.getElementById(id).textContent = data[field];
+        document.getElementById(id + '-line').hidden = false;
+        hasVenue = true;
+      }
+    });
+    document.getElementById('venue-box').hidden = !hasVenue;
+
     document.getElementById('rsvp-link').href = '/rsvp.html?slug=' + slug;
     document.getElementById('rsvp-box').hidden = false;
   } catch (err) {
