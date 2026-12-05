@@ -11,3 +11,6 @@ button.secondary { background: #e3e8f2; color: #1d2b4f; }
 .extra-block { border: 1px solid #dde2ee; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
 .extra-block input[type="text"], .extra-block textarea { width: 100%; box-sizing: border-box; margin: 6px 0; }
 .extra-text { white-space: pre-line; margin: 4px 0 0; }
+.card.wide { max-width: 760px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px; border-bottom: 1px solid #dde2ee; font-size: 14px; }
