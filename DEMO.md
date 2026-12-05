@@ -125,14 +125,14 @@ Not built yet. Add the links here when the pages exist.
 
 | What it shows | Link |
 |---|---|
-| Repository | https://github.com/YOUR-USERNAME/evo |
-| Progress checklist | https://github.com/YOUR-USERNAME/evo/blob/main/PROGRESS.md |
-| All commits | https://github.com/YOUR-USERNAME/evo/commits/main |
-| Each member's own commits | https://github.com/YOUR-USERNAME/evo/commits/main?author=`<member's GitHub username>` |
-| Merged Pull Requests | https://github.com/YOUR-USERNAME/evo/pulls?q=is%3Apr+is%3Amerged |
-| All branches | https://github.com/YOUR-USERNAME/evo/branches |
-| Contributors graph | https://github.com/YOUR-USERNAME/evo/graphs/contributors |
-| Test results | https://github.com/YOUR-USERNAME/evo/tree/main/docs/test-cases |
+| Repository | https://github.com/Ashdid/evo |
+| Progress checklist | https://github.com/Ashdid/evo/blob/main/PROGRESS.md |
+| All commits | https://github.com/Ashdid/evo/commits/main |
+| Each member's own commits | https://github.com/Ashdid/evo/commits/main?author=`<member's GitHub username>` |
+| Merged Pull Requests | https://github.com/Ashdid/evo/pulls?q=is%3Apr+is%3Amerged |
+| All branches | https://github.com/Ashdid/evo/branches |
+| Contributors graph | https://github.com/Ashdid/evo/graphs/contributors |
+| Test results | https://github.com/Ashdid/evo/tree/main/docs/test-cases |
 
 Each member's GitHub username:
 
