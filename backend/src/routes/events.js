@@ -4,15 +4,22 @@ const db = require('../config/db');
 
 const router = express.Router();
 
-// Temporary: replace with the logged-in user when login is ready
-const TEMP_HOST_ID = 1;
-
 // POST /api/events  -> create a new event
 router.post('/', async (req, res) => {
-    const { title, description, event_date, is_private, invite_code: custom_code } = req.body;
+  const { title, description, event_date, is_private, invite_code: custom_code, venue_name, address, directions, wifi_info } = req.body;
+
+  // the host is the logged-in user (session from Member 1's login)
+  const hostId = req.session && req.session.userId;
+  if (!hostId) {
+    return res.status(401).json({ error: 'Please log in to create an event' });
+  }
 
   if (!title || !event_date) {
     return res.status(400).json({ error: 'title and event_date are required' });
+  }
+
+  if ((venue_name && venue_name.length > 150) || (address && address.length > 255) || (wifi_info && wifi_info.length > 150)) {
+    return res.status(400).json({ error: 'venue name, address or wifi info is too long' });
   }
 
   const share_slug = crypto.randomBytes(4).toString('hex');
@@ -32,12 +39,13 @@ router.post('/', async (req, res) => {
 
   try {
     const [result] = await db.query(
-      `INSERT INTO Events (host_id, title, description, event_date, is_private, invite_code, share_slug)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [TEMP_HOST_ID, title, description || null, event_date, is_private ? 1 : 0, invite_code, share_slug]
+      `INSERT INTO Events (host_id, title, description, event_date, venue_name, address, directions, wifi_info, is_private, invite_code, share_slug)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [hostId, title, description || null, event_date, venue_name || null, address || null, directions || null, wifi_info || null, is_private ? 1 : 0, invite_code, share_slug]
     );
     res.status(201).json({ id: result.insertId, share_slug, link: `/e/${share_slug}`, invite_code });
   } catch (err) {
+    console.error('Create event error:', err.message);
     res.status(500).json({ error: 'Could not create event' });
   }
 });
