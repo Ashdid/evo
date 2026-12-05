@@ -79,16 +79,21 @@ CREATE TABLE `events` (
 -- Table structure for table `guests`
 --
 
-CREATE TABLE `guests` (
-  `id` int(11) NOT NULL,
-  `event_id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `is_vip` tinyint(1) NOT NULL DEFAULT 0,
-  `vip_title` varchar(100) DEFAULT NULL,
-  `table_number` varchar(20) DEFAULT NULL,
-  `vip_notes` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
+CREATE TABLE Guests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  event_id INT NOT NULL,
+  user_id INT NULL,
+  name VARCHAR(100) NULL,
+  email VARCHAR(150) NULL,
+  is_vip BOOLEAN NOT NULL DEFAULT FALSE,
+  vip_title VARCHAR(100),
+  table_number VARCHAR(20),
+  vip_notes TEXT,
+  UNIQUE (event_id, user_id),
+  UNIQUE KEY unique_event_email (event_id, email),
+  FOREIGN KEY (event_id) REFERENCES Events(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE
+);
 -- --------------------------------------------------------
 
 --

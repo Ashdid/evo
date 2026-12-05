@@ -46,7 +46,7 @@ async function loadEvent() {
     });
     document.getElementById('venue-box').hidden = !hasVenue;
 
-    document.getElementById('rsvp-link').href = '/rsvp.html?slug=' + slug;
+    // the RSVP form is at the bottom of the page
     document.getElementById('rsvp-box').hidden = false;
   } catch (err) {
     document.getElementById('error').textContent = 'Could not reach the server.';
@@ -58,6 +58,43 @@ document.getElementById('invite-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const code = document.getElementById('invite-input').value.trim();
   window.location.href = '/e/' + slug + '?invite_code=' + encodeURIComponent(code);
+});
+
+// send the RSVP: name + email, the same email can change its answer later
+const rsvpForm = document.getElementById('rsvp-form');
+rsvpForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const rsvpMessage = document.getElementById('rsvp-message');
+
+  const body = {
+    name: document.getElementById('rsvp-name').value,
+    email: document.getElementById('rsvp-email').value,
+    status: rsvpForm.elements['rsvp-status'].value,
+    plus_one_count: Number(document.getElementById('rsvp-plus-ones').value) || 0,
+  };
+  // a private event was already opened with its code, so the same code goes with the RSVP
+  if (inviteCode) {
+    body.invite_code = inviteCode;
+  }
+
+  try {
+    const res = await fetch('/api/rsvp/' + encodeURIComponent(slug), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      rsvpMessage.textContent = data.error;
+      return;
+    }
+    rsvpMessage.textContent = data.updated
+      ? 'Your answer was updated: ' + data.status + '.'
+      : 'Thank you! Your RSVP (' + data.status + ') was saved.';
+  } catch (err) {
+    rsvpMessage.textContent = 'Could not reach the server.';
+  }
 });
 
 loadEvent();

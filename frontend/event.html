@@ -20,12 +20,29 @@
       <p id="venue-wifi-line" hidden><strong>Wi-Fi:</strong> <span id="venue-wifi"></span></p>
     </div>
 
-    <p id="rsvp-box" hidden><a id="rsvp-link" href="#">RSVP to this event</a></p>
     <p id="error"></p>
     <form id="invite-form" hidden>
       <label>Invite code <input type="text" id="invite-input" required></label>
       <button type="submit">Open event</button>
     </form>
+
+    <section id="rsvp-box" hidden>
+      <h2>RSVP</h2>
+      <form id="rsvp-form">
+        <label>Your name <input type="text" id="rsvp-name" maxlength="100" required></label>
+        <label>Your email <input type="email" id="rsvp-email" maxlength="150" required></label>
+        <fieldset>
+          <legend>Will you come?</legend>
+          <label class="check"><input type="radio" name="rsvp-status" value="yes" checked> Yes</label>
+          <label class="check"><input type="radio" name="rsvp-status" value="no"> No</label>
+          <label class="check"><input type="radio" name="rsvp-status" value="maybe"> Maybe</label>
+        </fieldset>
+        <label>Extra guests (plus-ones, 0 to 5) <input type="number" id="rsvp-plus-ones" min="0" max="5" value="0"></label>
+        <button type="submit">Send RSVP</button>
+      </form>
+      <p id="rsvp-message"></p>
+      <p class="hint">Changed your mind? Send the form again with the same email to change your answer.</p>
+    </section>
   </main>
   <script src="/js/event.js"></script>
 </body>
