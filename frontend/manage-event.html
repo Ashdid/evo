@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Event - EvO</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Manage Your Event</h1>
+    <p id="status"></p>
+
+    <div id="share-box" hidden>
+      <h2>Share</h2>
+      <p>Event link: <a id="share-link" href="#"></a></p>
+      <p id="invite-line" hidden>Invite code: <strong id="invite-code"></strong></p>
+      <p id="invite-link-line" hidden>Link with the code: <a id="invite-link" href="#"></a></p>
+    </div>
+
+    <form id="edit-form" hidden>
+      <h2>Event details</h2>
+      <label>Title <input type="text" id="title" required></label>
+      <label>Description <textarea id="description"></textarea></label>
+      <label>Date and time <input type="datetime-local" id="event_date" required></label>
+
+      <h2>Venue info</h2>
+      <label>Venue name <input type="text" id="venue_name" maxlength="150"></label>
+      <label>Address <input type="text" id="address" maxlength="255"></label>
+      <label>Directions <textarea id="directions"></textarea></label>
+      <label>Wi-Fi details <input type="text" id="wifi_info" maxlength="150"></label>
+
+      <button type="submit">Save changes</button>
+    </form>
+    <p id="message"></p>
+  </main>
+  <script src="/js/manage-event.js"></script>
+</body>
+</html>
