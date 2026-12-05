@@ -51,6 +51,10 @@ async function loadEvent() {
     });
     document.getElementById('event_date').value = data.event_date_input || '';
     form.hidden = false;
+    
+    document.getElementById('entry-log-link').href = '/entry-log.html?event=' + encodeURIComponent(eventId);
+    document.getElementById('entry-log-box').hidden = false;
+
   } catch (err) {
     statusEl.textContent = 'Could not reach the server.';
   }
