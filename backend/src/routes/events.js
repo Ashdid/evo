@@ -150,5 +150,44 @@ router.put('/:id', async (req, res) => {
     res.status(500).json({ error: 'Could not update event' });
   }
 });
+// GET /api/events/:id/entry-log  -> who was scanned at the entrance (host only)
+router.get('/:id/entry-log', async (req, res) => {
+  const hostId = req.session && req.session.userId;
+  if (!hostId) {
+    return res.status(401).json({ error: 'Please log in' });
+  }
+
+  try {
+    // the event must belong to the logged-in host
+    const [events] = await db.query(
+      'SELECT id, title FROM Events WHERE id = ? AND host_id = ?',
+      [req.params.id, hostId]
+    );
+    if (events.length === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+
+    // LEFT JOIN keeps invalid scans too (they have no QR code, so no guest)
+    const [rows] = await db.query(
+      `SELECT c.id, c.result, c.scanned_at,
+              COALESCE(g.name, gu.name) AS guest_name,
+              s.name AS staff_name
+       FROM CheckInLogs c
+       LEFT JOIN QRCodes q ON q.id = c.qr_code_id
+       LEFT JOIN RSVPs r ON r.id = q.rsvp_id
+       LEFT JOIN Guests g ON g.id = r.guest_id
+       LEFT JOIN Users gu ON gu.id = g.user_id
+       LEFT JOIN Users s ON s.id = c.staff_id
+       WHERE c.event_id = ?
+       ORDER BY c.scanned_at DESC, c.id DESC`,
+      [req.params.id]
+    );
+
+    res.json({ event_title: events[0].title, entries: rows });
+  } catch (err) {
+    console.error('Entry log error:', err.message);
+    res.status(500).json({ error: 'Could not load entry log' });
+  }
+});
 
 module.exports = router;
