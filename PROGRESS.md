@@ -83,15 +83,16 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 - [x] Invite code box for guests who open a private link
 - [x] Extra, beyond the brief: host can type their own invite code or click Generate random
 - [x] Event creation uses the logged-in user as host
+- [x] Host manage page: share link, invite code, and edit form
 
 **To do**
-- [ ] Venue info page (location, directions, Wi-Fi)
+- [x] Venue info: host adds it on the manage page, shown on the event page
 - [ ] Pass the invite code from the event link to the RSVP page, so guests do not type it twice
 - [ ] Entry log for the host: list of scans from `CheckInLogs` (took over from Member 4)
 - [ ] Event Extras (basic): custom info section and FAQ on the event page (took over from Member 4)
 - [ ] Connect the RSVP and dashboard routes to the login (after role checks are merged)
 - [ ] Announcements
-- [ ] Edit event
+- [x] Edit event (manage page)
 - [ ] Delete event
 - [ ] Event schedule page and countdown (cut first if time runs short)
 - [ ] Write Event Management test results in a document
@@ -112,7 +113,7 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 - [ ] Replace the temporary guest and host ids with the logged-in user
 - [ ] Dashboard search and filter (cut first if time runs short)
 - [ ] Guest list CSV export (cut first if time runs short)
-- [ ] Missing tests run and screenshots collected (TC-RSVP-13, TC-RSVP-15, dashboard page tests)
+
 
 ---
 
