@@ -1,20 +1,43 @@
 # EvO Progress Checklist
 
-Software Engineering Lab, Uttara University, Batch 61 (E). Final delivery: December 2026.
+Software Engineering Lab, Uttara University, Batch 61 (E). Final demo: **Thursday 10 December 2026**.
 
 **How to use this file:** `[x]` means done and tested, `[ ]` means not done yet. Each member updates **only their own section** and commits it from their own account (message like `docs: update progress`). Tick a box only when the task is merged into `main` and its tests passed.
 
-Last updated: 2 December 2026 (from the Member 1 and Member 3 reports)
+Last updated: 5 December 2026
 
 ---
 
-## Overall plan (from the proposal)
+## Overall plan
 
 | Increment | Content | Status |
 |---|---|---|
 | 1 | Authentication, event creation, shareable link | Done |
-| 2 | RSVP with plus-one, host dashboard, venue info, announcements, VIP details | In progress (RSVP, invite code and dashboard done; VIP, venue info and announcements left) |
-| 3 | QR check-in with statistics, CSV export, Event Extras (basic), final testing, report, demo | Not started |
+| 2 | RSVP with plus-one, host dashboard, venue info, announcements, VIP details | In progress (RSVP, invite code and dashboard done; venue info, announcements and VIP left) |
+| 3 | QR check-in with statistics, entry log, Event Extras (basic), final testing, report, demo | Not started (QR work is now shared by Members 1, 2 and 3, see below) |
+
+## Key dates
+
+| Day | Goal |
+|---|---|
+| Sat 5 to Mon 7 Dec | Core work merged: role checks, QR creation, QR check-in, venue info, entry log |
+| Tue 8 Dec | **Freeze new features.** Bug fixes only. Everyone runs their tests and takes screenshots |
+| Wed 9 Dec | Final report, UML diagrams, presentation, one full demo run |
+| Thu 10 Dec | Final demo |
+
+If time runs short, cut in this order: schedule page and countdown, admin security log, search and filter, CSV export. Cut items are shown as "not completed" or future work, never as finished.
+
+---
+
+## Member 4's work: divided by the faculty's decision
+
+Member 4 has not provided a GitHub account and no work has been received. The faculty told Members 1, 2 and 3 to divide his work and complete the project. His tasks now sit in their sections, marked "(took over from Member 4)".
+
+**QR agreement (shared tables)**
+- **Member 3** creates a row in `QRCodes` when an RSVP with status "yes" is saved: `rsvp_id` = the new RSVP id, `code_token` = random 32 hex characters, `is_used` = 0. "No" and "Maybe" get no QR. The QR image contains only the token text.
+- **Member 1** checks a scanned token: not found or wrong event gives `invalid`, already used gives `already_used`, otherwise set `is_used` = 1 and `used_at` = now, and the result is `allowed`. Every scan writes one row in `CheckInLogs` (`event_id`, `qr_code_id` empty if invalid, `staff_id`, `result`).
+- **Member 2** shows the entry log to the host (reads `CheckInLogs`).
+- **Statistics:** arrived = `QRCodes` with `is_used` = 1 for that event, compared with the Yes RSVPs.
 
 ---
 
@@ -25,6 +48,7 @@ Last updated: 2 December 2026 (from the Member 1 and Member 3 reports)
 - [x] MySQL database with 8 tables (`database/schema.sql`)
 - [x] Express server and database connection (`/api/health`)
 - [x] Handoff guides for new members
+- [ ] Check the old branch `member_1` and delete it if it is not needed
 
 ---
 
@@ -35,10 +59,14 @@ Last updated: 2 December 2026 (from the Member 1 and Member 3 reports)
 - [x] Login with password check and login attempt log
 - [x] Register and login pages (frontend)
 - [x] Sessions: login saves `req.session.userId` and `role`, logout, `/api/auth/me`
+- [ ] Role checks (`requireLogin`, `requireRole`)
+- [ ] QR check-in: validate a code, reject invalid or reused codes, write the entry log row (took over from Member 4)
+- [ ] Staff check-in page (staff type or paste the code) (took over from Member 4)
 - [ ] Login attempt limit (5 wrong tries)
 - [ ] Session timeout
-- [ ] Role checks (`requireLogin`, `requireRole`)
-- [ ] Admin security log
+- [ ] Admin security log (cut first if time runs short)
+- [x] First test results committed (TC-AUTH-01 to 10, `docs/test-cases/auth-tests.md`)
+- [ ] Later test results (TC-AUTH-11 to 13, TC-UI-01 to 08) added for the final report
 
 ---
 
@@ -54,15 +82,18 @@ Last updated: 2 December 2026 (from the Member 1 and Member 3 reports)
 - [x] Invite code for private events (random), shown to the host
 - [x] Invite code box for guests who open a private link
 - [x] Extra, beyond the brief: host can type their own invite code or click Generate random
+- [x] Event creation uses the logged-in user as host
 
 **To do**
-- [ ] Pass the invite code from the event link to the RSVP page, so guests do not type it twice (one-line change in `event.js`)
-- [x] Replace the temporary host with the logged-in user (login and sessions are merged, ready now)
 - [ ] Venue info page (location, directions, Wi-Fi)
+- [ ] Pass the invite code from the event link to the RSVP page, so guests do not type it twice
+- [ ] Entry log for the host: list of scans from `CheckInLogs` (took over from Member 4)
+- [ ] Event Extras (basic): custom info section and FAQ on the event page (took over from Member 4)
+- [ ] Connect the RSVP and dashboard routes to the login (after role checks are merged)
 - [ ] Announcements
 - [ ] Edit event
 - [ ] Delete event
-- [ ] Event schedule page and countdown
+- [ ] Event schedule page and countdown (cut first if time runs short)
 - [ ] Write Event Management test results in a document
 
 ---
@@ -75,24 +106,19 @@ Last updated: 2 December 2026 (from the Member 1 and Member 3 reports)
 - [x] Invite code check on the RSVP route for private events
 - [x] Host dashboard route (Yes / No / Maybe counts and headcount)
 - [x] Host dashboard page
+- [ ] QR code created when an RSVP "yes" is saved, and shown to the guest (took over from Member 4)
+- [ ] Check-in statistics on the dashboard: arrived vs. RSVP'd (took over from Member 4)
 - [ ] VIP guest details (title, table number, notes)
-- [ ] Dashboard search and filter
-- [ ] Guest list CSV export
-- [ ] Replace the temporary guest and host ids with the logged-in user (login is merged, ready now)
+- [ ] Replace the temporary guest and host ids with the logged-in user
+- [ ] Dashboard search and filter (cut first if time runs short)
+- [ ] Guest list CSV export (cut first if time runs short)
+- [ ] Missing tests run and screenshots collected (TC-RSVP-13, TC-RSVP-15, dashboard page tests)
 
 ---
 
 ## Member 4: QR Check-in (MD Biplob Islam)
 
-No report received yet.
-
-- [ ] Unique QR code for each confirmed guest
-- [ ] Check-in validation at the entrance
-- [ ] Reject invalid or already used codes
-- [ ] Entry log
-- [ ] Check-in statistics (arrived vs. RSVP'd)
-- [ ] Event Extras (basic): custom info section and FAQ on the event page
-- [ ] Write QR check-in test results in a document
+No GitHub account and no work received. The faculty told Members 1, 2 and 3 to divide his work (see above). His tasks are listed in their sections.
 
 ---
 
@@ -100,6 +126,7 @@ No report received yet.
 
 - [x] Project proposal submitted, with 4 UML diagrams
 - [x] Increment 1 progress report
+- [x] Increment 2 progress report
 - [ ] Weekly progress reports for later increments
 - [ ] Test cases and results written by every member
 - [ ] Every member has real commits in their own name on GitHub
@@ -112,9 +139,8 @@ No report received yet.
 
 ## Decisions needed from the leader
 
-- [ ] Member 1's next task: she suggests role checks first (other modules need them), then the login attempt limit and session timeout
 - [ ] Lock time after 5 wrong password tries (not fixed in the proposal, Member 1 suggests 15 minutes)
-- [ ] Dashboard search and filter and CSV export: give to the optional fifth member, or keep with Member 3?
+- [ ] Old branch `member_1`: keep or delete?
 
 ---
 
@@ -124,7 +150,6 @@ The proposal lets him take small, independent tasks. If he is absent, the module
 
 - [ ] Announcements and schedule page (from Member 2)
 - [ ] Guest list CSV export, dashboard search and filter (from Member 3)
-- [ ] Check-in statistics (from Member 4)
 - [ ] Collecting test results for the testing report
 
 ---
@@ -143,3 +168,4 @@ Live chat, kids' games, real SMS or email sending, native mobile app, photo gall
 - Plus-one limit is 5.
 - Private events need an invite code (6 to 20 letters and numbers, case-sensitive).
 - Sessions are used for login (not JWT), as in the proposal.
+- The faculty told Members 1, 2 and 3 to divide Member 4's work. The split and the QR table agreement are above.
