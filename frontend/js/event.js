@@ -10,6 +10,32 @@ const venueFields = [
   ['wifi_info', 'venue-wifi'],
 ];
 
+// countdown to the event start, updated every second
+function startCountdown(start) {
+  const el = document.getElementById('countdown');
+  if (isNaN(start.getTime())) return;
+
+  function tick() {
+    const diff = start.getTime() - Date.now();
+    if (diff <= 0) {
+      el.textContent = 'This event has started.';
+      return false;
+    }
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+    el.textContent = 'Starts in ' + days + 'd ' + hours + 'h ' + minutes + 'm ' + seconds + 's';
+    return true;
+  }
+
+  if (tick()) {
+    const timer = setInterval(() => {
+      if (!tick()) clearInterval(timer);
+    }, 1000);
+  }
+}
+
 async function loadEvent() {
   try {
     const url = '/api/events/' + slug + (inviteCode ? '?invite_code=' + encodeURIComponent(inviteCode) : '');
@@ -33,7 +59,10 @@ async function loadEvent() {
 
     document.getElementById('title').textContent = data.title;
     document.getElementById('date').textContent = new Date(data.event_date).toLocaleString();
+
     document.getElementById('description').textContent = data.description || '';
+
+        startCountdown(new Date(data.event_date));
 
     // venue info: show a line only when the host filled it in
     let hasVenue = false;
