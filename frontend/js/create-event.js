@@ -46,18 +46,8 @@ form.addEventListener('submit', async (e) => {
       return;
     }
 
-    const fullLink = window.location.origin + data.link;
-    // private events: the share link also carries the invite code
-    const shareLink = data.invite_code ? fullLink + '?invite_code=' + data.invite_code : fullLink;
-    const a = document.createElement('a');
-    a.href = shareLink;
-    a.textContent = shareLink;
-    message.textContent = 'Event created! Share this link: ';
-    message.append(a);
-    if (data.invite_code) {
-      message.append(document.createElement('br'));
-      message.append('Invite code (give it to your guests): ' + data.invite_code);
-    }
+    // go to the manage page: the host sees the share link and invite code there, and can add details
+    window.location.href = '/manage-event.html?event=' + data.id;
   } catch (err) {
     message.textContent = 'Could not reach the server.';
   }
