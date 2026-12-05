@@ -45,6 +45,25 @@ async function loadEvent() {
       }
     });
     document.getElementById('venue-box').hidden = !hasVenue;
+        // extras: custom info and FAQ blocks the host turned on
+    const extrasPublic = document.getElementById('extras-public');
+    extrasPublic.textContent = '';
+    (data.extras || []).forEach((block) => {
+      const item = document.createElement('div');
+      item.className = 'extra-block';
+
+      const heading = document.createElement('strong');
+      heading.textContent = block.block_type === 'faq' ? 'Q: ' + block.title : block.title;
+
+      const text = document.createElement('p');
+      text.className = 'extra-text';
+      text.textContent = block.block_type === 'faq' ? 'A: ' + block.content : block.content;
+
+      item.append(heading, text);
+      extrasPublic.append(item);
+    });
+    document.getElementById('extras-public-box').hidden = !(data.extras && data.extras.length > 0);
+    
 
     // the RSVP form is at the bottom of the page
     document.getElementById('rsvp-box').hidden = false;
