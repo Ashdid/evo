@@ -79,5 +79,71 @@ router.get('/:slug', async (req, res) => {
     res.status(500).json({ error: 'Could not load event' });
   }
 });
+// GET /api/events/:id/manage  -> the host opens their own event to edit it
+router.get('/:id/manage', async (req, res) => {
+  const hostId = req.session && req.session.userId;
+  if (!hostId) {
+    return res.status(401).json({ error: 'Please log in' });
+  }
+
+  try {
+    const [rows] = await db.query(
+      `SELECT id, title, description, event_date,
+              DATE_FORMAT(event_date, '%Y-%m-%dT%H:%i') AS event_date_input,
+              venue_name, address, directions, wifi_info,
+              is_private, invite_code, share_slug
+       FROM Events WHERE id = ? AND host_id = ?`,
+      [req.params.id, hostId]
+    );
+
+    // not found, or the event belongs to another host
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+
+    res.json(rows[0]);
+  } catch (err) {
+    console.error('Manage event error:', err.message);
+    res.status(500).json({ error: 'Could not load event' });
+  }
+});
+
+// PUT /api/events/:id  -> the host updates their own event
+router.put('/:id', async (req, res) => {
+  const hostId = req.session && req.session.userId;
+  if (!hostId) {
+    return res.status(401).json({ error: 'Please log in' });
+  }
+
+  const { title, description, event_date, venue_name, address, directions, wifi_info } = req.body;
+
+  if (!title || !event_date) {
+    return res.status(400).json({ error: 'title and event_date are required' });
+  }
+
+  if ((venue_name && venue_name.length > 150) || (address && address.length > 255) || (wifi_info && wifi_info.length > 150)) {
+    return res.status(400).json({ error: 'venue name, address or wifi info is too long' });
+  }
+
+  try {
+    // first check the event exists and belongs to this host
+    const [rows] = await db.query('SELECT id FROM Events WHERE id = ? AND host_id = ?', [req.params.id, hostId]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+
+    await db.query(
+      `UPDATE Events
+       SET title = ?, description = ?, event_date = ?, venue_name = ?, address = ?, directions = ?, wifi_info = ?
+       WHERE id = ? AND host_id = ?`,
+      [title, description || null, event_date, venue_name || null, address || null, directions || null, wifi_info || null, req.params.id, hostId]
+    );
+
+    res.json({ message: 'Event updated' });
+  } catch (err) {
+    console.error('Update event error:', err.message);
+    res.status(500).json({ error: 'Could not update event' });
+  }
+});
 
 module.exports = router;
