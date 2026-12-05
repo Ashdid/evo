@@ -8,3 +8,6 @@ button { padding: 10px 16px; background: #2d6cdf; color: #fff; border: 0; border
 .row input { flex: 1; }
 button.secondary { background: #e3e8f2; color: #1d2b4f; }
 .hint { font-size: 13px; color: #555; margin-top: 4px; }
+.extra-block { border: 1px solid #dde2ee; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+.extra-block input[type="text"], .extra-block textarea { width: 100%; box-sizing: border-box; margin: 6px 0; }
+.extra-text { white-space: pre-line; margin: 4px 0 0; }

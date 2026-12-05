@@ -32,8 +32,26 @@
 
       <button type="submit">Save changes</button>
     </form>
+        <section id="extras-box" hidden>
+      <h2>Extras (shown on the event page)</h2>
+      <div id="extras-list"></div>
+      <h3>Add a block</h3>
+      <form id="extras-form">
+        <label>Type
+          <select id="extra-type">
+            <option value="custom_info">Custom info</option>
+            <option value="faq">FAQ (question and answer)</option>
+          </select>
+        </label>
+        <label>Title or question <input type="text" id="extra-title" maxlength="150" required></label>
+        <label>Content or answer <textarea id="extra-content" required></textarea></label>
+        <button type="submit">Add block</button>
+      </form>
+      <p id="extras-message"></p>
+    </section>
     <p id="message"></p>
   </main>
   <script src="/js/manage-event.js"></script>
+  <script src="/js/extras-manage.js"></script>
 </body>
 </html>

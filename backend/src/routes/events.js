@@ -74,7 +74,12 @@ router.get('/:slug', async (req, res) => {
       }
     }
 
-    res.json(event);
+      // the blocks the host turned on (custom info and FAQ); a block that is off is never sent
+    const [extras] = await db.query(
+      'SELECT id, block_type, title, content FROM EventExtras WHERE event_id = ? AND is_enabled = 1 ORDER BY id',
+      [event.id]
+    );
+    res.json({ ...event, extras });
   } catch (err) {
     res.status(500).json({ error: 'Could not load event' });
   }
