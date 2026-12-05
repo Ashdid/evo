@@ -51,6 +51,22 @@ async function loadEvent() {
     });
     document.getElementById('event_date').value = data.event_date_input || '';
     form.hidden = false;
+        const deleteBtn = document.getElementById('delete-event-btn');
+    deleteBtn.hidden = false;
+    deleteBtn.addEventListener('click', async () => {
+      if (!confirm('Delete this event and everything in it (guests, RSVPs, announcements)? This cannot be undone.')) return;
+      try {
+        const delRes = await fetch('/api/events/' + encodeURIComponent(eventId), { method: 'DELETE' });
+        const delData = await delRes.json();
+        if (delRes.ok) {
+          window.location.href = '/create-event.html';
+        } else {
+          message.textContent = delData.error;
+        }
+      } catch (err) {
+        message.textContent = 'Could not reach the server.';
+      }
+    });
     
     document.getElementById('entry-log-link').href = '/entry-log.html?event=' + encodeURIComponent(eventId);
     document.getElementById('entry-log-box').hidden = false;

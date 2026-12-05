@@ -63,6 +63,25 @@ async function loadEvent() {
       extrasPublic.append(item);
     });
     document.getElementById('extras-public-box').hidden = !(data.extras && data.extras.length > 0);
+
+        // announcements from the host, newest first
+    const annPublic = document.getElementById('announcements-public');
+    annPublic.textContent = '';
+    (data.announcements || []).forEach((item) => {
+      const box = document.createElement('div');
+      box.className = 'extra-block';
+
+      const when = document.createElement('strong');
+      when.textContent = new Date(item.created_at).toLocaleString();
+
+      const text = document.createElement('p');
+      text.className = 'extra-text';
+      text.textContent = item.message;
+
+      box.append(when, text);
+      annPublic.append(box);
+    });
+    document.getElementById('announcements-box').hidden = !(data.announcements && data.announcements.length > 0);
     
 
     // the RSVP form is at the bottom of the page

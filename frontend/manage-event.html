@@ -50,9 +50,21 @@
       </form>
       <p id="extras-message"></p>
     </section>
+        <section id="ann-box" hidden>
+      <h2>Announcements (shown on the event page)</h2>
+      <form id="ann-form">
+        <label>New announcement <textarea id="ann-text" maxlength="1000" required></textarea></label>
+        <button type="submit">Post announcement</button>
+      </form>
+      <div id="ann-list"></div>
+      <p id="ann-message"></p>
+    </section>
+
+    <p><button type="button" id="delete-event-btn" class="secondary" hidden>Delete this event</button></p>
     <p id="message"></p>
   </main>
   <script src="/js/manage-event.js"></script>
   <script src="/js/extras-manage.js"></script>
+  <script src="/js/announcements-manage.js"></script>
 </body>
 </html>

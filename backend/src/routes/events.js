@@ -79,7 +79,13 @@ router.get('/:slug', async (req, res) => {
       'SELECT id, block_type, title, content FROM EventExtras WHERE event_id = ? AND is_enabled = 1 ORDER BY id',
       [event.id]
     );
-    res.json({ ...event, extras });
+       // announcements, newest first
+    const [announcements] = await db.query(
+      'SELECT id, message, created_at FROM Announcements WHERE event_id = ? ORDER BY created_at DESC, id DESC',
+      [event.id]
+    );
+    res.json({ ...event, extras, announcements });
+
   } catch (err) {
     res.status(500).json({ error: 'Could not load event' });
   }
@@ -187,6 +193,27 @@ router.get('/:id/entry-log', async (req, res) => {
   } catch (err) {
     console.error('Entry log error:', err.message);
     res.status(500).json({ error: 'Could not load entry log' });
+  }
+});
+// DELETE /api/events/:id  -> the host deletes their own event
+// (guests, RSVPs, extras and announcements are deleted with it by the database)
+router.delete('/:id', async (req, res) => {
+  const hostId = req.session && req.session.userId;
+  if (!hostId) {
+    return res.status(401).json({ error: 'Please log in' });
+  }
+
+  try {
+    const [rows] = await db.query('SELECT id FROM Events WHERE id = ? AND host_id = ?', [req.params.id, hostId]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+
+    await db.query('DELETE FROM Events WHERE id = ? AND host_id = ?', [req.params.id, hostId]);
+    res.json({ message: 'Event deleted' });
+  } catch (err) {
+    console.error('Delete event error:', err.message);
+    res.status(500).json({ error: 'Could not delete event' });
   }
 });
 
