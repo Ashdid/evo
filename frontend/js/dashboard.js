@@ -22,6 +22,8 @@ async function loadDashboard() {
     document.getElementById('no').textContent = data.no;
     document.getElementById('maybe').textContent = data.maybe;
     document.getElementById('headcount').textContent = data.headcount;
+    document.getElementById('arrived').textContent = data.arrived;
+    document.getElementById('rsvped').textContent = data.rsvped;
     document.getElementById('counts').hidden = false;
   } catch (err) {
     message.textContent = 'Could not reach the server. Is it running?';
