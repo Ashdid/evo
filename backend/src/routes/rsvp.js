@@ -171,9 +171,83 @@ router.get('/event/:eventId/dashboard', async (req, res) => {
     );
     const arrived = Number(arrivedRows[0].arrived);
 
-    res.json({ event_id: events[0].id, ...counts, headcount, arrived, rsvped: counts.yes });
+    // VIP guests of this event, to show on the dashboard
+    const [vipGuests] = await db.query(
+      `SELECT id, name, email, vip_title, table_number, vip_notes
+       FROM Guests WHERE event_id = ? AND is_vip = 1`,
+      [req.params.eventId]
+    );
+
+    res.json({ event_id: events[0].id, ...counts, headcount, arrived, rsvped: counts.yes, vip_guests: vipGuests });
   } catch (err) {
     res.status(500).json({ error: 'Could not load dashboard' });
+  }
+});
+
+// PUT /api/rsvp/event/:eventId/guests/:guestId/vip  -> host sets VIP details for one guest
+router.put('/event/:eventId/guests/:guestId/vip', async (req, res) => {
+  // only a logged-in user may continue
+  if (!req.session.userId) {
+    return res.status(401).json({ error: 'Please log in first' });
+  }
+
+  const { is_vip, vip_title, table_number, vip_notes } = req.body;
+  const title = typeof vip_title === 'string' ? vip_title.trim() : '';
+  const notes = typeof vip_notes === 'string' ? vip_notes.trim() : '';
+
+  if (title.length > 100) {
+    return res.status(400).json({ error: 'vip_title can have up to 100 characters' });
+  }
+  if (notes.length > 500) {
+    return res.status(400).json({ error: 'vip_notes can have up to 500 characters' });
+  }
+  // table number is optional: empty means "no table yet"
+  let tableNumber = null;
+  if (table_number !== undefined && table_number !== null && table_number !== '') {
+    tableNumber = Number(table_number);
+    if (!Number.isInteger(tableNumber) || tableNumber < 1 || tableNumber > 999) {
+      return res.status(400).json({ error: 'table_number must be a whole number from 1 to 999' });
+    }
+  }
+  const vip = is_vip === false ? 0 : 1;
+
+  try {
+    const [events] = await db.query(
+      'SELECT id, host_id FROM Events WHERE id = ?',
+      [req.params.eventId]
+    );
+    if (events.length === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+    // only the host of this event may change VIP details
+    if (events[0].host_id !== req.session.userId) {
+      return res.status(403).json({ error: 'Only the host can do this' });
+    }
+
+    // the guest must belong to THIS event
+    const [guests] = await db.query(
+      'SELECT id FROM Guests WHERE id = ? AND event_id = ?',
+      [req.params.guestId, req.params.eventId]
+    );
+    if (guests.length === 0) {
+      return res.status(404).json({ error: 'Guest not found' });
+    }
+
+    await db.query(
+      'UPDATE Guests SET is_vip = ?, vip_title = ?, table_number = ?, vip_notes = ? WHERE id = ?',
+      [vip, title || null, tableNumber, notes || null, guests[0].id]
+    );
+
+    res.json({
+      guest_id: guests[0].id,
+      is_vip: vip,
+      vip_title: title || null,
+      table_number: tableNumber,
+      vip_notes: notes || null
+    });
+  } catch (err) {
+    console.error('VIP error:', err.message);
+    res.status(500).json({ error: 'Could not save VIP details' });
   }
 });
 
