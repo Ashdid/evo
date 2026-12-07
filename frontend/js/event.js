@@ -132,6 +132,9 @@ const rsvpForm = document.getElementById('rsvp-form');
 rsvpForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const rsvpMessage = document.getElementById('rsvp-message');
+  const qrBox = document.getElementById('qr-box');
+  const qrImage = document.getElementById('qr-image');
+  qrBox.hidden = true; // hide the old QR while we send the new answer
 
   const body = {
     name: document.getElementById('rsvp-name').value,
@@ -159,6 +162,12 @@ rsvpForm.addEventListener('submit', async (e) => {
     rsvpMessage.textContent = data.updated
       ? 'Your answer was updated: ' + data.status + '.'
       : 'Thank you! Your RSVP (' + data.status + ') was saved.';
+
+// a "yes" brings a QR image, no or maybe brings null, so the QR disappears
+    if (data.qr) {
+      qrImage.src = data.qr;
+      qrBox.hidden = false;
+    }
   } catch (err) {
     rsvpMessage.textContent = 'Could not reach the server.';
   }
