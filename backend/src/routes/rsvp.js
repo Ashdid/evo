@@ -1,12 +1,37 @@
 const express = require('express');
 const db = require('../config/db');
 
+const crypto = require('crypto');
+const QRCode = require('qrcode');
+
 const router = express.Router();
 
 // Temporary: replace with the logged-in host (req.session.userId) when login is wired in
 const TEMP_HOST_ID = 1;
 
 const VALID_STATUS = ['yes', 'no', 'maybe'];
+
+// give a "yes" RSVP its QR code (made once) and return the QR image as a data URL
+async function ensureQr(rsvpId) {
+  let token;
+  const [rows] = await db.query('SELECT code_token FROM QRCodes WHERE rsvp_id = ?', [rsvpId]);
+  if (rows.length > 0) {
+    token = rows[0].code_token;
+  } else {
+    token = crypto.randomBytes(16).toString('hex'); // 32 hex characters
+    await db.query(
+      'INSERT INTO QRCodes (rsvp_id, code_token, is_used) VALUES (?, ?, 0)',
+      [rsvpId, token]
+    );
+  }
+  return QRCode.toDataURL(token);
+}
+
+// the answer is no longer "yes": remove the QR so a saved copy stops working
+// (a QR that was already used is kept, because that guest has already entered)
+async function removeQr(rsvpId) {
+  await db.query('DELETE FROM QRCodes WHERE rsvp_id = ? AND is_used = 0', [rsvpId]);
+}
 
 // POST /api/rsvp/:slug  -> a guest RSVPs to an event (name + email, no login)
 // the same email can send it again to change the answer
@@ -70,9 +95,13 @@ router.post('/:slug', async (req, res) => {
         'UPDATE RSVPs SET status = ?, plus_one_count = ? WHERE id = ?',
         [status, plusOnes, existing[0].id]
       );
-      // later (Increment 3): if status is 'yes' make sure a QR code exists,
-      // otherwise remove or disable the guest's QR code here
-      return res.json({ id: existing[0].id, status, plus_one_count: plusOnes, updated: true });
+            let qr = null;
+      if (status === 'yes') {
+        qr = await ensureQr(existing[0].id);
+      } else {
+        await removeQr(existing[0].id);
+      }
+      return res.json({ id: existing[0].id, status, plus_one_count: plusOnes, updated: true, qr });
     }
 
     const [result] = await db.query(
@@ -80,9 +109,13 @@ router.post('/:slug', async (req, res) => {
       [guestId, status, plusOnes]
     );
 
-    // later (Increment 3): if status is 'yes', the QR code is created here
+      let qr = null;
+    if (status === 'yes') {
+      qr = await ensureQr(result.insertId);
+    }
 
-    res.status(201).json({ id: result.insertId, status, plus_one_count: plusOnes, updated: false });
+    res.status(201).json({ id: result.insertId, status, plus_one_count: plusOnes, updated: false, qr });
+    
   } catch (err) {
     console.error('RSVP error:', err.message);
     res.status(500).json({ error: 'Could not save RSVP' });
