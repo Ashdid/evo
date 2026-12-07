@@ -160,7 +160,18 @@ router.get('/event/:eventId/dashboard', async (req, res) => {
       }
     }
 
-    res.json({ event_id: events[0].id, ...counts, headcount });
+    // arrived = QR codes already scanned (is_used = 1) for this event
+    const [arrivedRows] = await db.query(
+      `SELECT COUNT(*) AS arrived
+       FROM QRCodes q
+       JOIN RSVPs r ON r.id = q.rsvp_id
+       JOIN Guests g ON g.id = r.guest_id
+       WHERE g.event_id = ? AND q.is_used = 1`,
+      [req.params.eventId]
+    );
+    const arrived = Number(arrivedRows[0].arrived);
+
+    res.json({ event_id: events[0].id, ...counts, headcount, arrived, rsvped: counts.yes });
   } catch (err) {
     res.status(500).json({ error: 'Could not load dashboard' });
   }
