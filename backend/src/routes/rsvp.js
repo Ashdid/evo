@@ -6,8 +6,7 @@ const QRCode = require('qrcode');
 
 const router = express.Router();
 
-// Temporary: replace with the logged-in host (req.session.userId) when login is wired in
-const TEMP_HOST_ID = 1;
+
 
 const VALID_STATUS = ['yes', 'no', 'maybe'];
 
@@ -124,6 +123,10 @@ router.post('/:slug', async (req, res) => {
 
 // GET /api/rsvp/event/:eventId/dashboard  -> guest counts for the host
 router.get('/event/:eventId/dashboard', async (req, res) => {
+   // only a logged-in user may continue
+  if (!req.session.userId) {
+    return res.status(401).json({ error: 'Please log in first' });
+  }
   try {
     const [events] = await db.query(
       'SELECT id, host_id FROM Events WHERE id = ?',
@@ -133,7 +136,7 @@ router.get('/event/:eventId/dashboard', async (req, res) => {
       return res.status(404).json({ error: 'Event not found' });
     }
     // only the host of this event may see the numbers
-    if (events[0].host_id !== TEMP_HOST_ID) {
+       if (events[0].host_id !== req.session.userId) {
       return res.status(403).json({ error: 'Only the host can see this' });
     }
 
