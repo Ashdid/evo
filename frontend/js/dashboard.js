@@ -25,6 +25,18 @@ async function loadDashboard() {
     document.getElementById('arrived').textContent = data.arrived;
     document.getElementById('rsvped').textContent = data.rsvped;
     document.getElementById('counts').hidden = false;
+
+    
+    // VIP guests: one line each (textContent keeps it safe)
+    const vipList = document.getElementById('vip-list');
+    vipList.textContent = '';
+    data.vip_guests.forEach((guest) => {
+      const item = document.createElement('li');
+      const parts = [guest.name || 'Guest', guest.vip_title, guest.table_number ? 'Table ' + guest.table_number : null, guest.vip_notes];
+      item.textContent = parts.filter(Boolean).join(' | ');
+      vipList.append(item);
+    });
+    document.getElementById('vip-heading').hidden = data.vip_guests.length === 0;
   } catch (err) {
     message.textContent = 'Could not reach the server. Is it running?';
   }
