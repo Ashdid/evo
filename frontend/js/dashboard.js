@@ -54,6 +54,7 @@ async function loadDashboard() {
 
     // the host is allowed here, so show the guest list too
     document.getElementById('guest-section').hidden = false;
+    document.getElementById('export-link').href = '/api/rsvp/event/' + encodeURIComponent(eventId) + '/export.csv';
     loadGuests();
   } catch (err) {
     message.textContent = 'Could not reach the server. Is it running?';
