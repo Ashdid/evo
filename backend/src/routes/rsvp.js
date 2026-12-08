@@ -309,4 +309,64 @@ router.get('/event/:eventId/guests', async (req, res) => {
   }
 });
 
+// make one value safe to put in a CSV file
+function csvCell(value) {
+  let text = value === null || value === undefined ? '' : String(value);
+  // Excel runs text that starts with = + - or @ as a formula, so we put a ' before it
+  if (/^[=+\-@\t\r]/.test(text)) {
+    text = "'" + text;
+  }
+  // wrap in quotes, and double any quote inside (so commas in a note stay in one cell)
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+// GET /api/rsvp/event/:eventId/export.csv  -> host downloads the guest list
+router.get('/event/:eventId/export.csv', async (req, res) => {
+  // only a logged-in user may continue
+  if (!req.session.userId) {
+    return res.status(401).json({ error: 'Please log in first' });
+  }
+
+  try {
+    const [events] = await db.query(
+      'SELECT id, host_id FROM Events WHERE id = ?',
+      [req.params.eventId]
+    );
+    if (events.length === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+    // only the host of this event may download the list
+    if (events[0].host_id !== req.session.userId) {
+      return res.status(403).json({ error: 'Only the host can see this' });
+    }
+
+    const [guests] = await db.query(
+      `SELECT g.name, g.email, r.status, r.plus_one_count,
+              g.is_vip, g.vip_title, g.table_number, g.vip_notes
+       FROM Guests g
+       JOIN RSVPs r ON r.guest_id = g.id
+       WHERE g.event_id = ?
+       ORDER BY g.name`,
+      [req.params.eventId]
+    );
+
+    const lines = [['Name', 'Email', 'Answer', 'Plus-ones', 'VIP', 'VIP title', 'Table', 'VIP notes'].map(csvCell).join(',')];
+    guests.forEach((g) => {
+      lines.push([
+        g.name, g.email, g.status, g.plus_one_count,
+        g.is_vip ? 'Yes' : 'No', g.vip_title, g.table_number, g.vip_notes
+      ].map(csvCell).join(','));
+    });
+
+    // \\uFEFF at the start tells Excel the file is UTF-8, so names show correctly
+    const csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="guest-list-event-' + events[0].id + '.csv"');
+    res.send(csv);
+  } catch (err) {
+    console.error('CSV export error:', err.message);
+    res.status(500).json({ error: 'Could not export guests' });
+  }
+});
+
 module.exports = router;
