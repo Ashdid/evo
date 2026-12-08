@@ -14,6 +14,12 @@ async function loadDashboard() {
     const data = await response.json();
 
     if (!response.ok) {
+      // 401 means nobody is logged in: go to login and come back here afterwards
+      if (response.status === 401) {
+        const next = window.location.pathname + window.location.search;
+        window.location.replace('/login.html?next=' + encodeURIComponent(next));
+        return;
+      }
       message.textContent = data.error;
       return;
     }
@@ -25,6 +31,8 @@ async function loadDashboard() {
     document.getElementById('arrived').textContent = data.arrived;
     document.getElementById('rsvped').textContent = data.rsvped;
     document.getElementById('counts').hidden = false;
+    document.getElementById('manage-link').href = '/manage-event.html?event=' + encodeURIComponent(eventId);
+    document.getElementById('nav-links').hidden = false;
 
     
     // VIP guests: one line each (textContent keeps it safe)
