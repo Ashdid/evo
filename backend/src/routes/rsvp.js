@@ -251,4 +251,62 @@ router.put('/event/:eventId/guests/:guestId/vip', async (req, res) => {
   }
 });
 
+// GET /api/rsvp/event/:eventId/guests?status=yes&search=ali  -> guest list for the host
+router.get('/event/:eventId/guests', async (req, res) => {
+  // only a logged-in user may continue
+  if (!req.session.userId) {
+    return res.status(401).json({ error: 'Please log in first' });
+  }
+
+  const status = typeof req.query.status === 'string' ? req.query.status : '';
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+
+  if (status && !VALID_STATUS.includes(status)) {
+    return res.status(400).json({ error: 'status must be yes, no or maybe' });
+  }
+  if (search.length > 100) {
+    return res.status(400).json({ error: 'search can have up to 100 characters' });
+  }
+
+  try {
+    const [events] = await db.query(
+      'SELECT id, host_id FROM Events WHERE id = ?',
+      [req.params.eventId]
+    );
+    if (events.length === 0) {
+      return res.status(404).json({ error: 'Event not found' });
+    }
+    // only the host of this event may see the guest list
+    if (events[0].host_id !== req.session.userId) {
+      return res.status(403).json({ error: 'Only the host can see this' });
+    }
+
+    // build the query: the filters are added only when the host used them
+    let sql = `SELECT g.id, g.name, g.email, r.status, r.plus_one_count,
+                      g.is_vip, g.vip_title, g.table_number, g.vip_notes
+               FROM Guests g
+               JOIN RSVPs r ON r.guest_id = g.id
+               WHERE g.event_id = ?`;
+    const values = [req.params.eventId];
+
+    if (status) {
+      sql += ' AND r.status = ?';
+      values.push(status);
+    }
+    if (search) {
+      // a typed % or _ must not act as a wildcard, so we put a backslash before it
+      const safeSearch = search.replace(/[\\%_]/g, '\\$&');
+      sql += ' AND (g.name LIKE ? OR g.email LIKE ?)';
+      values.push('%' + safeSearch + '%', '%' + safeSearch + '%');
+    }
+    sql += ' ORDER BY g.name';
+
+    const [guests] = await db.query(sql, values);
+    res.json({ event_id: events[0].id, guests });
+  } catch (err) {
+    console.error('Guest list error:', err.message);
+    res.status(500).json({ error: 'Could not load guests' });
+  }
+});
+
 module.exports = router;

@@ -21,6 +21,51 @@
   </ul>
   <h2 id="vip-heading" hidden>VIP guests</h2>
   <ul id="vip-list"></ul>
+
+  <section id="guest-section" hidden>
+    <h2>Guest list</h2>
+
+    <form id="filter-form">
+      <label>Search name or email <input type="text" id="search-input" maxlength="100"></label>
+      <label>Answer
+        <select id="status-filter">
+          <option value="">All</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+          <option value="maybe">Maybe</option>
+        </select>
+      </label>
+      <button type="submit">Search</button>
+    </form>
+
+    <p id="guest-message"></p>
+
+    <table id="guest-table" hidden>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Answer</th>
+          <th>Plus-ones</th>
+          <th>VIP</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="guest-body"></tbody>
+    </table>
+
+    <form id="vip-form" hidden>
+      <h3 id="vip-form-title"></h3>
+      <p><label><input type="checkbox" id="vip-check"> This guest is a VIP</label></p>
+      <p><label>Title <input type="text" id="vip-title" maxlength="100"></label></p>
+      <p><label>Table number (1 to 999) <input type="number" id="vip-table" min="1" max="999"></label></p>
+      <p><label>Notes <input type="text" id="vip-notes" maxlength="500"></label></p>
+      <button type="submit">Save VIP details</button>
+      <button type="button" id="vip-cancel">Cancel</button>
+    </form>
+    <p id="vip-message"></p>
+  </section>
+
   <script src="js/dashboard.js"></script>
 </body>
 </html>
