@@ -79,12 +79,12 @@ Log in first. Creating and managing an event needs a login.
 |---|---|
 | RSVP form (name and email) | At the bottom of the event page: http://localhost:3000/e/`<share code>` |
 | QR code shown after a "yes" | Same event page, right after sending the RSVP with "Yes" |
-| Host dashboard (counts, headcount, arrived vs. RSVP'd, VIP guests) | http://localhost:3000/dashboard.html?event=`<event id>` |
+| Host dashboard (counts, headcount, arrived vs. RSVP'd, VIP guests, guest list with search and filter, VIP form, CSV download) | http://localhost:3000/dashboard.html?event=`<event id>` |
 | Guests table (name, email, VIP columns) | phpMyAdmin, `evo`, `Guests`, Browse |
 | RSVPs table | phpMyAdmin, `evo`, `RSVPs`, Browse |
 | QR codes table (token, is_used) | phpMyAdmin, `evo`, `QRCodes`, Browse |
 
-Note: the dashboard address uses the event's **number id**, not the share code. Log in as the host of that event first (at `login.html`, using `localhost`), or the dashboard says "Please log in first". VIP details are saved with Thunder Client (see section 4).
+Note: the dashboard address uses the event's **number id**, not the share code. If you are not logged in, the dashboard sends you to `login.html`. Log in as the host of that event (using `localhost`) and open the dashboard again. VIP details are saved with the "Edit VIP" button in the guest list.
 
 ### QR Check-in (shared by Members 1, 2 and 3, work of Member 4)
 
@@ -120,7 +120,9 @@ Not built yet. Add the links here when the pages exist.
 | 2 | DELETE | `/api/announcements/:id` | Delete an announcement |
 | 3 | POST | `/api/rsvp/:slug` | RSVP with name and email (the same email updates the answer; a "yes" returns the QR image) |
 | 3 | GET | `/api/rsvp/event/:eventId/dashboard` | RSVP counts, headcount, arrived vs. RSVP'd, VIP guests (host login needed) |
+| 3 | GET | `/api/rsvp/event/:eventId/guests` | Guest list for the host, with `?status=yes` filter and `?search=` by name or email (login needed) |
 | 3 | PUT | `/api/rsvp/event/:eventId/guests/:guestId/vip` | Host sets a guest's VIP title, table number and notes (login needed) |
+| 3 | GET | `/api/rsvp/event/:eventId/export.csv` | Host downloads the guest list as a CSV file (login needed) |
 
 ---
 
@@ -152,7 +154,7 @@ Each member's GitHub username:
 1. **Setup:** health check, then the GitHub repo and `PROGRESS.md`.
 2. **Member 1:** register, log in, `/api/auth/me`, then the hashed password in `Users`.
 3. **Member 2:** stay logged in. Create a public event on the short form. On the manage page add venue info, one Extras block and one announcement. Open the share link to show the venue, extras, announcements and countdown. Then create a private event: open its link without the code (code box), then with the code. Open `/e/abc` for "Event not found".
-4. **Member 3:** RSVP "Yes" from the event page with a name and email, and show the QR. Send again with the same email and "Maybe" to show the answer updates and the QR disappears. Log in as the host and open the dashboard for the counts, arrived vs. RSVP'd and the VIP list. Mark a guest as VIP with Thunder Client first.
+4. **Member 3:** RSVP "Yes" from the event page with a name and email, and show the QR. Send again with the same email and "Maybe" to show the answer updates and the QR disappears. Log in as the host and open the dashboard for the counts, arrived vs. RSVP'd and the guest list. Use the search box and the Yes / No / Maybe filter, mark a guest as VIP with the "Edit VIP" button, and download the guest list as CSV.
 5. **QR check-in** (when it is built): RSVP "yes" shows the QR, staff check the code, the entry log shows the scan, and the dashboard shows arrived vs. RSVP'd.
 6. **GitHub:** each member shows their own commits and merged Pull Requests.
 
@@ -170,6 +172,6 @@ Every member should be ready to explain their own code and answer questions abou
 | "Please log in" | Log in at `login.html` using `localhost`, then try again. A server restart logs everyone out. |
 | Event page shows an error or "Could not load event" | The `Announcements` table is missing. Follow `database-update-guide.md`. |
 | "Could not save RSVP" | The `Guests` table update is missing. Follow `database-update-guide.md`. |
-| Dashboard says "Please log in first" | Log in at `login.html` (using `localhost`) as the host of that event, then reload the dashboard. |
+| Dashboard sends you to the login page | You are not logged in (or the server was restarted). Log in at `login.html` (using `localhost`) as the host of that event, then open the dashboard again. |
 | Dashboard says "Only the host can see this" | You are logged in as someone who is not the host of this event. Log in as the host. |
 | Dashboard shows an error | Use the event's number id, not the share code, and check MySQL is on. |

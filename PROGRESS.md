@@ -4,7 +4,7 @@ Software Engineering Lab, Uttara University, Batch 61 (E). Final demo: **Thursda
 
 **How to use this file:** `[x]` means done and tested, `[ ]` means not done yet. Each member updates **only their own section** and commits it from their own account (message like `docs: update progress`). Tick a box only when the task is merged into `main` and its tests passed.
 
-Last updated: 7 December 2026 (Member 3 section)
+Last updated: 8 December 2026 (Member 3 section)
 
 ---
 
@@ -107,9 +107,10 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 - [x] Dashboard route uses the logged-in user instead of the temporary host id (401 if not logged in, 403 if not the host)
 - [x] QR code created when an RSVP "yes" is saved, removed if the answer changes away from "yes", and shown to the guest on the event page (took over from Member 4)
 - [x] Check-in statistics on the dashboard: arrived vs. RSVP'd (took over from Member 4)
-- [x] VIP guest details (title, table number, notes): host-only route, VIP guests shown on the dashboard. VIPs are marked through the API (Thunder Client), there is no form yet
-- [ ] Dashboard search and filter (not completed, cut first)
-- [ ] Guest list CSV export (not completed, cut first)
+- [x] VIP guest details (title, table number, notes): host-only route, VIP guests shown on the dashboard, and a VIP form on the dashboard guest list (an "Edit VIP" button on each guest)
+- [x] Dashboard guest list with search (name or email) and filter (Yes / No / Maybe)
+- [x] Guest list CSV export: host-only download link on the dashboard (name, email, answer, plus-ones, VIP details)
+- [x] Dashboard sends a logged-out visitor to the login page (with `?next=` set to the dashboard address) and links to the event manage page
 - [ ] Test results written in `docs/test-cases/` and screenshots collected (TC-RSVP-13 and 15 were never run)
 
 ---
