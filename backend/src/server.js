@@ -32,6 +32,7 @@ app.use('/api/rsvp', require('./routes/rsvp'));
 app.use('/api/events', require('./routes/events'));
 app.use('/api/extras', require('./routes/extras'));
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/admin', require('./routes/admin'));
 app.use('/api/announcements', require('./routes/announcements'));
 app.use('/api/checkin', require('./routes/checkin'));
 
