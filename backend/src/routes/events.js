@@ -51,6 +51,25 @@ router.post('/', async (req, res) => {
 });
 
 // GET /api/events/:slug  -> open an event using its share link
+// list the events of the logged-in host (for the My Events page)
+// this must stay ABOVE '/:slug', or Express would read "mine" as an event code
+router.get('/mine', async (req, res) => {
+  const hostId = req.session && req.session.userId;
+  if (!hostId) {
+    return res.status(401).json({ error: 'Please log in' });
+  }
+  try {
+    const [rows] = await db.query(
+      'SELECT id, title, event_date, is_private, share_slug FROM Events WHERE host_id = ? ORDER BY event_date DESC',
+      [hostId]
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Could not load your events' });
+  }
+});
+
 router.get('/:slug', async (req, res) => {
   try {
     const [rows] = await db.query(

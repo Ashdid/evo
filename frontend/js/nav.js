@@ -12,11 +12,11 @@
   if (!user) {
     links.push(['Log in', '/login.html']);
   } else if (user.role === 'host') {
-    links.push(['Create event', '/create-event.html'], ['Check-in', '/checkin.html']);
+    links.push(['My Events', '/my-events.html'], ['Create event', '/create-event.html'], ['Check-in', '/checkin.html']);
   } else if (user.role === 'staff') {
     links.push(['Check-in', '/checkin.html']);
   } else if (user.role === 'admin') {
-    links.push(['Create event', '/create-event.html'], ['Check-in', '/checkin.html']);
+    links.push(['My Events', '/my-events.html'], ['Create event', '/create-event.html'], ['Check-in', '/checkin.html']);
   }
 
   const bar = document.createElement('header');
