@@ -4,17 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EvO - Staff Check-in</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 420px; margin: 40px auto; padding: 0 16px; }
-    label { display: block; margin-top: 14px; font-weight: bold; }
-    input { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; font-size: 16px; }
-    button { width: 100%; padding: 12px; margin-top: 18px; font-size: 16px; cursor: pointer; }
-    #result { margin-top: 20px; padding: 14px; border-radius: 6px; font-size: 18px; display: none; }
-    #result.ok { background: #d4edda; color: #155724; display: block; }
-    #result.bad { background: #f8d7da; color: #721c24; display: block; }
-  </style>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/nav.js" defer></script>
 </head>
 <body>
+<main class="card">
   <h1>Staff Check-in</h1>
   <p>Log in as staff, then enter the event id and the guest's code.</p>
 
@@ -29,8 +23,9 @@
   </form>
 
   <div id="result"></div>
-  <p><a href="login.html">Staff login</a></p>
+  <p><a href="/login.html">Staff login</a></p>
 
-  <script src="js/checkin.js"></script>
+</main>
+  <script src="/js/checkin.js"></script>
 </body>
 </html>

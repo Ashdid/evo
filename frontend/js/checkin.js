@@ -3,6 +3,10 @@ const eventInput = document.getElementById('event-id');
 const codeInput = document.getElementById('code');
 const resultBox = document.getElementById('result');
 
+// the manage page links here with ?event=<id>, so staff do not type it
+const presetEvent = new URLSearchParams(window.location.search).get('event');
+if (presetEvent) eventInput.value = presetEvent;
+
 // show a message in the result box: kind is 'ok' (green) or 'bad' (red)
 function showResult(kind, message) {
   resultBox.className = kind;
