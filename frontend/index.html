@@ -5,39 +5,95 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EvO - Event Organizers, RSVP and QR Check-in</title>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/home.css">
   <script src="/js/nav.js" defer></script>
 </head>
 <body>
   <main class="page">
-    <section class="hero">
-      <span class="tag">Event Organizers, RSVP and QR Check-in</span>
-      <h1>One link for your whole event, from <span>invitation to the entry gate</span></h1>
-      <p class="lead">Weddings, parties, conferences. Share one link, know exactly who is coming, and let only real guests in with a personal QR code.</p>
-      <div class="hero-actions" id="hero-actions">
-        <a class="btn" href="/register.html">Get started</a>
-        <a class="btn ghost" href="/login.html">Log in</a>
+
+    <section class="h-hero">
+      <div class="h-text">
+        <span class="h-tag">Event Organizers, RSVP and QR Check-in</span>
+        <h1 class="h-title">One link for your whole event, from <span>invitation to the entry gate</span></h1>
+        <p class="lead">Weddings, parties, conferences. Share one link, know exactly who is coming, and let only real guests in with a personal QR code.</p>
+        <div class="hero-actions" id="hero-actions">
+          <a class="btn" href="/register.html">Get started</a>
+          <a class="btn ghost" href="/login.html">Log in</a>
+        </div>
+        <ul class="h-facts"><li><b>4</b> roles</li><li><b>1</b> shareable link</li><li><b>1</b> QR per guest</li></ul>
+      </div>
+      <div class="h-visual" aria-hidden="true">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="p-brand"><span class="brand-logo">E</span> EvO ticket</div>
+          <div class="p-title">Sample Wedding Reception</div>
+          <div class="p-sub">Sat, 20 Dec - 7:00 PM</div>
+          <div class="qr-wrap">
+            <svg viewBox="0 0 21 21" class="qr-svg" shape-rendering="crispEdges"><path d="M0 0h7v1h-7zM8 0h5v1h-5zM14 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h3v1h-3zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM16 3h3v1h-3zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM10 4h3v1h-3zM14 4h1v1h-1zM16 4h3v1h-3zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM11 6h2v1h-2zM14 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM0 8h2v1h-2zM8 8h1v1h-1zM10 8h5v1h-5zM17 8h1v1h-1zM0 9h5v1h-5zM8 9h1v1h-1zM11 9h1v1h-1zM16 9h2v1h-2zM19 9h1v1h-1zM1 10h2v1h-2zM5 10h3v1h-3zM10 10h1v1h-1zM14 10h1v1h-1zM16 10h2v1h-2zM1 11h1v1h-1zM4 11h4v1h-4zM9 11h3v1h-3zM13 11h2v1h-2zM17 11h1v1h-1zM1 12h4v1h-4zM6 12h2v1h-2zM10 12h1v1h-1zM14 12h1v1h-1zM16 12h2v1h-2zM9 13h1v1h-1zM14 13h1v1h-1zM18 13h3v1h-3zM0 14h7v1h-7zM9 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM18 14h2v1h-2zM0 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM15 15h3v1h-3zM19 15h2v1h-2zM0 16h1v1h-1zM2 16h3v1h-3zM6 16h1v1h-1zM8 16h2v1h-2zM11 16h2v1h-2zM16 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM0 17h1v1h-1zM2 17h3v1h-3zM6 17h1v1h-1zM8 17h5v1h-5zM14 17h1v1h-1zM16 17h5v1h-5zM0 18h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1zM18 18h3v1h-3zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h7v1h-7zM19 19h1v1h-1zM0 20h7v1h-7zM8 20h8v1h-8z"/></svg>
+            <div class="scanline"></div>
+          </div>
+          <div class="p-row"><span>Guest: Sample Name</span><span class="p-pill">Confirmed</span></div>
+          <div class="p-sub">Plus-ones: 2</div>
+        </div>
+        <div class="chip chip-a">RSVP &middot; Yes &middot; +2</div>
+        <div class="chip chip-b">Allowed &#10003;</div>
       </div>
     </section>
 
-    <h2 class="section-title">How it works</h2>
-    <p class="section-sub">Four steps, and everything stays in one place.</p>
-    <div class="grid">
-      <div class="tile"><div class="num">1</div><h3>Create</h3><p>The host registers, creates an event (public or private) and gets one shareable link.</p></div>
-      <div class="tile"><div class="num">2</div><h3>Invite</h3><p>Guests open the link, see the venue, Wi-Fi and updates, and RSVP Yes, No or Maybe.</p></div>
-      <div class="tile"><div class="num">3</div><h3>Get a QR</h3><p>A "Yes" gives the guest a personal QR code for the entrance.</p></div>
-      <div class="tile"><div class="num">4</div><h3>Check in</h3><p>Staff verify the code. Used or fake codes are rejected, and every entry is logged.</p></div>
-    </div>
+    <section class="h-sec reveal">
+      <h2 class="section-title">Made for every kind of event</h2>
+      <p class="section-sub">Public or private, big or small.</p>
+      <div class="grid photos">
+        <div class="photo p-wedding"><span>Weddings</span></div>
+        <div class="photo p-conf"><span>Conferences</span></div>
+        <div class="photo p-party"><span>Parties</span></div>
+        <div class="photo p-campus"><span>University events</span></div>
+      </div>
+    </section>
 
-    <h2 class="section-title">What you get</h2>
-    <p class="section-sub">Built for hosts, guests and check-in staff.</p>
-    <div class="grid">
-      <div class="tile"><div class="ico">🔗</div><h3>Shareable event page</h3><p>Venue, directions, Wi-Fi, announcements and a countdown.</p></div>
-      <div class="tile"><div class="ico">🔒</div><h3>Private events</h3><p>Guests need an invite code to open or RSVP.</p></div>
-      <div class="tile"><div class="ico">📊</div><h3>Live guest dashboard</h3><p>Counts, headcount with plus-ones, search, filter and CSV export.</p></div>
-      <div class="tile"><div class="ico">⭐</div><h3>VIP details</h3><p>Title, table number and notes for important guests.</p></div>
-      <div class="tile"><div class="ico">🧩</div><h3>Event Extras</h3><p>Add your own info sections and an FAQ to the event page.</p></div>
-      <div class="tile"><div class="ico">📝</div><h3>Entry log</h3><p>See who arrived, when, and which scans were rejected.</p></div>
-    </div>
+    <section class="h-sec reveal">
+      <h2 class="section-title">How it works</h2>
+      <p class="section-sub">Four steps, and everything stays in one place.</p>
+      <div class="grid steps">
+        <div class="tile"><div class="num">1</div><h3>Create</h3><p>The host registers, creates an event (public or private) and gets one shareable link.</p></div>
+        <div class="tile"><div class="num">2</div><h3>Invite</h3><p>Guests open the link, see the venue, Wi-Fi and updates, and RSVP Yes, No or Maybe.</p></div>
+        <div class="tile"><div class="num">3</div><h3>Get a QR</h3><p>A "Yes" gives the guest a personal QR code for the entrance.</p></div>
+        <div class="tile"><div class="num">4</div><h3>Check in</h3><p>Staff verify the code. Used or fake codes are rejected, and every entry is logged.</p></div>
+      </div>
+    </section>
+
+    <section class="h-sec reveal">
+      <h2 class="section-title">What you get</h2>
+      <p class="section-sub">Everything a host needs, nothing they don't.</p>
+      <div class="grid">
+        <div class="tile"><div class="ico">&#128279;</div><h3>Shareable event page</h3><p>Venue, directions, Wi-Fi, announcements and a countdown.</p></div>
+        <div class="tile"><div class="ico">&#128274;</div><h3>Private events</h3><p>Guests need an invite code to open or RSVP.</p></div>
+        <div class="tile"><div class="ico">&#128202;</div><h3>Live guest dashboard</h3><p>Counts, headcount with plus-ones, search, filter and CSV export.</p></div>
+        <div class="tile"><div class="ico">&#11088;</div><h3>VIP details</h3><p>Title, table number and notes for important guests.</p></div>
+        <div class="tile"><div class="ico">&#129513;</div><h3>Event Extras</h3><p>Add your own info sections and an FAQ to the event page.</p></div>
+        <div class="tile"><div class="ico">&#128221;</div><h3>Entry log</h3><p>See who arrived, when, and which scans were rejected.</p></div>
+      </div>
+    </section>
+
+    <section class="h-sec reveal">
+      <h2 class="section-title">One system, four roles</h2>
+      <p class="section-sub">Everyone sees only what they need.</p>
+      <div class="grid">
+        <div class="tile"><h3>Host</h3><p>Creates events, shares the link, watches the dashboard and exports the guest list.</p></div>
+        <div class="tile"><h3>Guest</h3><p>No account needed. Opens the link, RSVPs and gets a personal QR code.</p></div>
+        <div class="tile"><h3>Check-in staff</h3><p>Checks guests in at the entrance with the code.</p></div>
+        <div class="tile"><h3>Admin</h3><p>Keeps the system safe with login limits and security logs.</p></div>
+      </div>
+    </section>
+
+    <section class="h-cta reveal">
+      <h2>Ready to run your next event?</h2>
+      <p>Create your first event in under a minute.</p>
+      <div class="hero-actions" id="cta-actions">
+        <a class="btn" href="/register.html">Create your account</a>
+        <a class="btn ghost" href="/login.html">Log in</a>
+      </div>
+    </section>
 
     <p class="footer">EvO is a Software Engineering Lab project. Uttara University, Department of CSE, Batch 61 (E).</p>
   </main>
