@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Event - EvO</title>
   <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/nav.js" defer></script>
 </head>
 <body>
   <main class="card">
@@ -50,6 +51,10 @@
         <button type="submit">Send RSVP</button>
       </form>
       <p id="rsvp-message"></p>
+      <div id="qr-box" hidden>
+        <p>Your entry QR code. Show it at the entrance:</p>
+        <img id="qr-image" alt="Your entry QR code" width="200" height="200">
+      </div>
       <p class="hint">Changed your mind? Send the form again with the same email to change your answer.</p>
     </section>
   </main>

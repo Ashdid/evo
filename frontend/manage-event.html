@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manage Event - EvO</title>
   <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/nav.js" defer></script>
 </head>
 <body>
   <main class="card">
@@ -17,7 +18,12 @@
       <p id="invite-line" hidden>Invite code: <strong id="invite-code"></strong></p>
       <p id="invite-link-line" hidden>Link with the code: <a id="invite-link" href="#"></a></p>
     </div>
-        <p id="entry-log-box" hidden><a id="entry-log-link" href="#">View the entry log</a></p>
+        <div id="entry-log-box" class="tools" hidden>
+      <a id="dashboard-link" class="btn btn-small" href="#">Guest dashboard</a>
+      <a id="entry-log-link" class="btn btn-small" href="#">Entry log</a>
+      <a id="checkin-link" class="btn btn-small" href="#">Check-in page</a>
+      <a id="public-link" class="btn btn-small" href="#">View event page</a>
+    </div>
 
     <form id="edit-form" hidden>
       <h2>Event details</h2>

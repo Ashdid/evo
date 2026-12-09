@@ -69,6 +69,9 @@ async function loadEvent() {
     });
     
     document.getElementById('entry-log-link').href = '/entry-log.html?event=' + encodeURIComponent(eventId);
+    document.getElementById('dashboard-link').href = '/dashboard.html?event=' + encodeURIComponent(eventId);
+    document.getElementById('checkin-link').href = '/checkin.html?event=' + encodeURIComponent(eventId);
+    document.getElementById('public-link').href = document.getElementById('share-link').href;
     document.getElementById('entry-log-box').hidden = false;
 
   } catch (err) {

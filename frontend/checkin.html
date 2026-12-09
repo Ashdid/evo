@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EvO - Staff Check-in</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/nav.js" defer></script>
+</head>
+<body>
+<main class="card">
+  <h1>Staff Check-in</h1>
+  <p>Log in as staff, then enter the event id and the guest's code.</p>
+
+  <form id="checkin-form">
+    <label for="event-id">Event id</label>
+    <input id="event-id" type="number" min="1" required>
+
+    <label for="code">Guest code</label>
+    <input id="code" type="text" autocomplete="off" required>
+
+    <button type="submit">Check in</button>
+  </form>
+
+  <div id="result"></div>
+  <p><a href="/login.html">Staff login</a></p>
+
+</main>
+  <script src="/js/checkin.js"></script>
+</body>
+</html>
