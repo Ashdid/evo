@@ -23,12 +23,17 @@ form.addEventListener('submit', async (e) => {
       return;
     }
 
-    message.textContent = 'Welcome, ' + data.name + '! You are logged in as ' + data.role + '. ';
-    const a = document.createElement('a');
-    a.href = '/create-event.html';
-    a.textContent = 'Create an event';
-    message.append(a);
-    form.reset();
+    // go back to the page the visitor came from (only paths on this site), else by role
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')) {
+      window.location.href = next;
+    } else if (data.role === 'host' || data.role === 'admin') {
+      window.location.href = '/my-events.html';
+    } else if (data.role === 'staff') {
+      window.location.href = '/checkin.html';
+    } else {
+      window.location.href = '/';
+    }
   } catch (err) {
     message.textContent = 'Could not reach the server.';
   }
