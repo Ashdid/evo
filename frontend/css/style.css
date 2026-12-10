@@ -5,7 +5,6 @@
   --lilac: #b79cff; --lilac2: #8f6bff; --green: #3dffb2; --bad: #ff5c7a;
   --radius: 16px; --glow: 0 0 28px rgba(183, 156, 255, .28);
 }
-@view-transition { navigation: auto; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { color-scheme: dark; }
@@ -24,12 +23,12 @@ body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-event
   background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%); }
 @keyframes aurora { from { transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1); } to { transform: translate3d(4%, 5%, 0) rotate(8deg) scale(1.12); } }
 
-/* page change animation (Chrome/Edge/Safari); the menu bar stays still */
-.topbar { view-transition-name: topbar; }
-::view-transition-old(root) { animation: .22s ease both vt-out; }
-::view-transition-new(root) { animation: .32s ease both vt-in; }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+/* page change: the clicked button grows until it fills the screen (nav.js), then the new page zooms out from it */
+html::after, .zoom-fill { content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0; display: grid; place-items: center; color: #050507;
+  font: 800 clamp(44px, 9vw, 92px)/1 system-ui, sans-serif; letter-spacing: -.03em; background: linear-gradient(160deg, var(--lilac2), var(--lilac) 45%, var(--green)); }
+html::after { content: "EvO"; animation: zoom-away .65s cubic-bezier(.5, 0, .2, 1) both; }
+.zoom-fill { opacity: 1; }
+@keyframes zoom-away { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.4); } }
 /* works in every browser: things rise in when a page loads */
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .card, .page-head, .hero > *, .grid > * { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
@@ -168,5 +167,4 @@ tbody tr { transition: background .15s; } tbody tr:hover { background: rgba(183,
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
