@@ -9,7 +9,6 @@ form.addEventListener('submit', async (e) => {
     name: document.getElementById('name').value.trim(),
     email: document.getElementById('email').value.trim(),
     password: document.getElementById('password').value,
-    role: document.getElementById('role').value,
   };
 
   try {
@@ -22,16 +21,25 @@ form.addEventListener('submit', async (e) => {
 
     if (!res.ok) {
       message.textContent = data.error;
+      if (data.exists) {
+        // this email already has an account: send the person to the login page
+        message.append(' ');
+        const a = document.createElement('a');
+        a.href = '/login.html';
+        a.textContent = 'Go to the login page';
+        message.append(a);
+      }
       return;
     }
 
-    message.textContent = 'Registered! You can now ';
-    const a = document.createElement('a');
-    a.href = '/login.html';
-    a.textContent = 'log in';
-    message.append(a);
-    message.append('.');
-    form.reset();
+    // the account is created and the person is already logged in:
+    // go back to the page they came from (only paths on this site), else to My Events
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')) {
+      window.location.href = next;
+    } else {
+      window.location.href = '/my-events.html';
+    }
   } catch (err) {
     message.textContent = 'Could not reach the server.';
   }

@@ -10,13 +10,8 @@
       box.textContent = '';
       const a = document.createElement('a');
       a.className = 'btn';
-      if (user.role === 'staff') {
-        a.href = '/checkin.html';
-        a.textContent = 'Open check-in';
-      } else {
-        a.href = '/my-events.html';
-        a.textContent = 'Go to My Events';
-      }
+      a.href = '/my-events.html';
+      a.textContent = 'Go to My Events';
       box.append(a);
     }
   } catch (err) { /* keep the default buttons */ }

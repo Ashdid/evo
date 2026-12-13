@@ -4,14 +4,27 @@ const db = require('../config/db');
 
 const router = express.Router();
 
-// users can pick these roles; admin can never be chosen at registration
-const ALLOWED_ROLES = ['host', 'guest', 'staff'];
 // login limit: 5 wrong tries locks the login for 15 minutes
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
+
+// RSVPs made without an account belong to an email address. When that email gets an account
+// (or logs in), those RSVPs are linked to the account and their secret ticket link stops working.
+// A problem here must never stop a login, so errors are only printed.
+async function linkGuestsToUser(userId, email) {
+  try {
+    await db.query(
+      'UPDATE IGNORE Guests SET user_id = ?, ticket_code = NULL WHERE email = ? AND user_id IS NULL',
+      [userId, email]
+    );
+  } catch (err) {
+    console.error('Could not link RSVPs to the account:', err.message);
+  }
+}
+
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
-  const { name, email, password, role } = req.body;
+  const { name, email, password } = req.body;
 
   if (!name || !email || !password) {
     return res.status(400).json({ error: 'name, email and password are required' });
@@ -20,23 +33,27 @@ router.post('/register', async (req, res) => {
     return res.status(400).json({ error: 'password must be at least 8 characters' });
   }
 
-  const userRole = ALLOWED_ROLES.includes(role) ? role : 'guest';
-
   try {
     const [existing] = await db.query('SELECT id FROM Users WHERE email = ?', [email]);
     if (existing.length > 0) {
-      return res.status(409).json({ error: 'Email already registered' });
+      return res.status(409).json({ error: 'An account with this email already exists. Please log in.', exists: true });
     }
 
     // turn the password into a hash, so the real password is never stored
     const password_hash = await bcrypt.hash(password, 10);
 
+    // one account for everything: the role is not chosen here (the database default is 'user', only admins differ)
     const [result] = await db.query(
-      'INSERT INTO Users (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
-      [name, email, password_hash, userRole]
+      'INSERT INTO Users (name, email, password_hash) VALUES (?, ?, ?)',
+      [name, email, password_hash]
     );
 
-    res.status(201).json({ id: result.insertId, name, email, role: userRole });
+    // the new person is logged in straight away
+    req.session.userId = result.insertId;
+    req.session.role = 'user';
+    await linkGuestsToUser(result.insertId, email);
+
+    res.status(201).json({ id: result.insertId, name, email, role: 'user' });
   } catch (err) {
     res.status(500).json({ error: 'Could not register user' });
   }
@@ -88,6 +105,7 @@ router.post('/login', async (req, res) => {
     // remember who is logged in (Member 2 reads these two names)
     req.session.userId = user.id;
     req.session.role = user.role;
+    await linkGuestsToUser(user.id, user.email);
 
     res.status(200).json({ id: user.id, name: user.name, role: user.role });
   } catch (err) {
