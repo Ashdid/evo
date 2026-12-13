@@ -100,7 +100,7 @@ button:disabled::after { content: ""; display: inline-block; width: 13px; height
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* messages (empty ones are hidden by p:empty) */
-#message, #status, #error, #rsvp-message, #extras-message, #ann-message, #guest-message, #vip-message, #summary {
+#message, #status, #error, #rsvp-message, #extras-message, #ann-message, #staff-message, #guest-message, #vip-message, #summary {
   padding: 10px 14px; border-radius: 10px; background: rgba(183, 156, 255, .1); border: 1px solid rgba(183, 156, 255, .25); color: var(--ink); font-size: 14px; }
 #error { background: rgba(255, 92, 122, .1); border-color: rgba(255, 92, 122, .35); color: var(--bad); }
 
