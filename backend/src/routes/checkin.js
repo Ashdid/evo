@@ -1,6 +1,6 @@
 const express = require('express');
 const db = require('../config/db');
-const { requireRole } = require('../middleware/auth');
+const { requireLogin } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -13,7 +13,7 @@ async function writeLog(eventId, qrCodeId, staffId, result) {
 }
 
 // POST /api/checkin  -> staff scans (or types) a code at the entrance
-router.post('/', requireRole('staff', 'host', 'admin'), async (req, res) => {
+router.post('/', requireLogin, async (req, res) => {
   const eventId = Number(req.body.event_id);
   const token = typeof req.body.code_token === 'string' ? req.body.code_token.trim() : '';
   const staffId = req.session.userId;
@@ -24,9 +24,24 @@ router.post('/', requireRole('staff', 'host', 'admin'), async (req, res) => {
 
   try {
     // the event must exist
-    const [events] = await db.query('SELECT id FROM Events WHERE id = ?', [eventId]);
+    const [events] = await db.query('SELECT id, host_id FROM Events WHERE id = ?', [eventId]);
     if (events.length === 0) {
       return res.status(404).json({ error: 'Event not found' });
+    }
+
+    // who may check guests in for THIS event: its host, an admin, or an email the host added as staff
+    const isHost = events[0].host_id === staffId;
+    const isAdmin = req.session.role === 'admin';
+    let isStaff = false;
+    if (!isHost && !isAdmin) {
+      const [added] = await db.query(
+        'SELECT es.id FROM EventStaff es JOIN Users u ON u.email = es.email WHERE es.event_id = ? AND u.id = ?',
+        [eventId, staffId]
+      );
+      isStaff = added.length > 0;
+    }
+    if (!isHost && !isAdmin && !isStaff) {
+      return res.status(403).json({ error: 'You are not allowed to check in guests for this event' });
     }
 
     // find the code, but only if it belongs to a guest of THIS event

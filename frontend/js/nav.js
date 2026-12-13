@@ -7,15 +7,12 @@
     if (res.ok) user = await res.json();
   } catch (err) { /* server down: show the logged-out menu */ }
 
-  // links by role: [text, address]
+  // links: [text, address]. One account for every role, so every logged-in person sees the same menu;
+  // the pages and the server decide what each person may open.
   const links = [['Home', '/']];
   if (!user) {
     links.push(['Log in', '/login.html']);
-  } else if (user.role === 'host') {
-    links.push(['My Events', '/my-events.html'], ['Create event', '/create-event.html'], ['Check-in', '/checkin.html']);
-  } else if (user.role === 'staff') {
-    links.push(['Check-in', '/checkin.html']);
-  } else if (user.role === 'admin') {
+  } else {
     links.push(['My Events', '/my-events.html'], ['Create event', '/create-event.html'], ['Check-in', '/checkin.html']);
   }
 
@@ -44,7 +41,7 @@
   if (user) {
     const who = document.createElement('span');
     who.className = 'user-pill';
-    who.textContent = user.name + ' (' + user.role + ')';
+    who.textContent = user.name;
     const out = document.createElement('button');
     out.className = 'secondary btn-small';
     out.textContent = 'Log out';
