@@ -4,6 +4,17 @@ const db = require('../config/db');
 
 const router = express.Router();
 
+// An event date must not be in the past. The page already greys out past days,
+// but the server checks too, so nobody can get around the page (for example with Thunder Client).
+// The date arrives as "2026-12-20 18:00:00" in the host's local time (same laptop, same clock).
+const GRACE_MS = 5 * 60 * 1000; // 5 minutes, so a date picked as "now" is still accepted
+function dateProblem(event_date) {
+  const t = new Date(String(event_date).replace(' ', 'T')).getTime();
+  if (Number.isNaN(t)) return 'event_date is not a valid date';
+  if (t < Date.now() - GRACE_MS) return 'Event date must be today or later, not in the past';
+  return null;
+}
+
 // POST /api/events  -> create a new event
 router.post('/', async (req, res) => {
   const { title, description, event_date, is_private, invite_code: custom_code, venue_name, address, directions, wifi_info } = req.body;
@@ -16,6 +27,11 @@ router.post('/', async (req, res) => {
 
   if (!title || !event_date) {
     return res.status(400).json({ error: 'title and event_date are required' });
+  }
+
+  const dateError = dateProblem(event_date);
+  if (dateError) {
+    return res.status(400).json({ error: dateError });
   }
 
   if ((venue_name && venue_name.length > 150) || (address && address.length > 255) || (wifi_info && wifi_info.length > 150)) {
@@ -157,9 +173,20 @@ router.put('/:id', async (req, res) => {
 
   try {
     // first check the event exists and belongs to this host
-    const [rows] = await db.query('SELECT id FROM Events WHERE id = ? AND host_id = ?', [req.params.id, hostId]);
+    const [rows] = await db.query(
+      "SELECT id, DATE_FORMAT(event_date, '%Y-%m-%d %H:%i:%s') AS old_date FROM Events WHERE id = ? AND host_id = ?",
+      [req.params.id, hostId]
+    );
     if (rows.length === 0) {
       return res.status(404).json({ error: 'Event not found' });
+    }
+
+    // an unchanged date is always fine (the event may have started already); a NEW date must not be in the past
+    if (event_date.slice(0, 16) !== rows[0].old_date.slice(0, 16)) {
+      const dateError = dateProblem(event_date);
+      if (dateError) {
+        return res.status(400).json({ error: dateError });
+      }
     }
 
     await db.query(

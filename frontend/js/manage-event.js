@@ -3,6 +3,15 @@ const statusEl = document.getElementById('status');
 const message = document.getElementById('message');
 const form = document.getElementById('edit-form');
 
+// The calendar only offers now or later, so past days are greyed out and cannot be clicked.
+// datetime-local wants "2026-12-20T18:00" in LOCAL time, so shift the clock before cutting the text.
+function nowForInput() {
+  const d = new Date();
+  d.setSeconds(0, 0);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+
 // the text boxes that are filled straight from the event data
 const fields = ['title', 'description', 'venue_name', 'address', 'directions', 'wifi_info'];
 
@@ -50,6 +59,14 @@ async function loadEvent() {
       document.getElementById(id).value = data[id] || '';
     });
     document.getElementById('event_date').value = data.event_date_input || '';
+    // only now or later can be picked; an event that already started keeps its date (it cannot be moved)
+    const dateInput = document.getElementById('event_date');
+    if (data.event_date_input && new Date(data.event_date_input) < new Date()) {
+      dateInput.disabled = true;
+      document.getElementById('date-hint').hidden = false;
+    } else {
+      dateInput.min = nowForInput();
+    }
     form.hidden = false;
         const deleteBtn = document.getElementById('delete-event-btn');
     deleteBtn.hidden = false;
