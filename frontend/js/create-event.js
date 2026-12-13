@@ -4,6 +4,20 @@ const privateBox = document.getElementById('is_private');
 const inviteGroup = document.getElementById('invite-group');
 const inviteInput = document.getElementById('invite_code');
 
+// The calendar only offers now or later, so past days are greyed out and cannot be clicked.
+// datetime-local wants "2026-12-20T18:00" in LOCAL time, so shift the clock before cutting the text.
+function nowForInput() {
+  const d = new Date();
+  d.setSeconds(0, 0);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+
+const dateInput = document.getElementById('event_date');
+dateInput.min = nowForInput();
+// if the page stays open for a long time, refresh the limit when the host clicks the date box
+dateInput.addEventListener('focus', () => { dateInput.min = nowForInput(); });
+
 // show the invite code area only for private events
 privateBox.addEventListener('change', () => {
   inviteGroup.hidden = !privateBox.checked;
