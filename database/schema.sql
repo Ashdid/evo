@@ -79,21 +79,6 @@ CREATE TABLE `events` (
 -- Table structure for table `guests`
 --
 
-CREATE TABLE Guests (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  event_id INT NOT NULL,
-  user_id INT NULL,
-  name VARCHAR(100) NULL,
-  email VARCHAR(150) NULL,
-  is_vip BOOLEAN NOT NULL DEFAULT FALSE,
-  vip_title VARCHAR(100),
-  table_number VARCHAR(20),
-  vip_notes TEXT,
-  UNIQUE (event_id, user_id),
-  UNIQUE KEY unique_event_email (event_id, email),
-  FOREIGN KEY (event_id) REFERENCES Events(id) ON DELETE CASCADE,
-  FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE
-);
 -- --------------------------------------------------------
 
 --
@@ -180,14 +165,6 @@ ALTER TABLE `events`
   ADD KEY `host_id` (`host_id`);
 
 --
--- Indexes for table `guests`
---
-ALTER TABLE `guests`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `event_id` (`event_id`,`user_id`),
-  ADD KEY `user_id` (`user_id`);
-
---
 -- Indexes for table `loginattempts`
 --
 ALTER TABLE `loginattempts`
@@ -238,12 +215,6 @@ ALTER TABLE `events`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `guests`
---
-ALTER TABLE `guests`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
 -- AUTO_INCREMENT for table `loginattempts`
 --
 ALTER TABLE `loginattempts`
@@ -266,6 +237,25 @@ ALTER TABLE `rsvps`
 --
 ALTER TABLE `users`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+-- Guests: comes here because it needs Users and Events (with their keys) and RSVPs needs it
+CREATE TABLE Guests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  event_id INT NOT NULL,
+  user_id INT NULL,
+  name VARCHAR(100) NULL,
+  email VARCHAR(150) NULL,
+  is_vip BOOLEAN NOT NULL DEFAULT FALSE,
+  vip_title VARCHAR(100),
+  table_number VARCHAR(20),
+  vip_notes TEXT,
+  ticket_code VARCHAR(64) NULL,
+  UNIQUE (event_id, user_id),
+  UNIQUE KEY unique_ticket_code (ticket_code),
+  UNIQUE KEY unique_event_email (event_id, email),
+  FOREIGN KEY (event_id) REFERENCES Events(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE
+);
 
 --
 -- Constraints for dumped tables
@@ -292,13 +282,6 @@ ALTER TABLE `events`
   ADD CONSTRAINT `events_ibfk_1` FOREIGN KEY (`host_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `guests`
---
-ALTER TABLE `guests`
-  ADD CONSTRAINT `guests_ibfk_1` FOREIGN KEY (`event_id`) REFERENCES `events` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `guests_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
-
---
 -- Constraints for table `qrcodes`
 --
 ALTER TABLE `qrcodes`
@@ -320,5 +303,15 @@ CREATE TABLE IF NOT EXISTS Announcements (
   event_id INT NOT NULL,
   message TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (event_id) REFERENCES Events(id) ON DELETE CASCADE
+);
+
+-- Week 2 update A: check-in staff per event (the host adds an email)
+CREATE TABLE IF NOT EXISTS EventStaff (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  event_id INT NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_event_staff (event_id, email),
   FOREIGN KEY (event_id) REFERENCES Events(id) ON DELETE CASCADE
 );
