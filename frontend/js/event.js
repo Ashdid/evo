@@ -140,7 +140,7 @@ function showTicketLink(code, text) {
 }
 if (savedTicket()) showTicketLink(savedTicket(), "You already RSVP'd. View your ticket.");
 
-// send the RSVP: name + email, only the owner can change it later
+// send the RSVP: name + email, changes go through the ticket page or login
 const rsvpForm = document.getElementById('rsvp-form');
 rsvpForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -158,10 +158,6 @@ rsvpForm.addEventListener('submit', async (e) => {
   // a private event was already opened with its code, so the same code goes with the RSVP
   if (inviteCode) {
     body.invite_code = inviteCode;
-  }
-
-  if (savedTicket()) {
-    body.ticket_code = savedTicket();
   }
 
   try {
