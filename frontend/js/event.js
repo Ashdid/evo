@@ -127,7 +127,20 @@ document.getElementById('invite-form').addEventListener('submit', (e) => {
   window.location.href = '/e/' + slug + '?invite_code=' + encodeURIComponent(code);
 });
 
-// send the RSVP: name + email, the same email can change its answer later
+// this browser remembers the ticket code of a quick RSVP
+const ticketKey = 'evo_ticket_' + slug;
+function savedTicket() {
+  try { return localStorage.getItem(ticketKey); } catch (e) { return null; }
+}
+function showTicketLink(code, text) {
+  const link = document.getElementById('ticket-link');
+  link.href = '/ticket.html?code=' + encodeURIComponent(code);
+  link.textContent = text;
+  document.getElementById('ticket-line').hidden = false;
+}
+if (savedTicket()) showTicketLink(savedTicket(), "You already RSVP'd. View your ticket.");
+
+// send the RSVP: name + email, only the owner can change it later
 const rsvpForm = document.getElementById('rsvp-form');
 rsvpForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -147,6 +160,10 @@ rsvpForm.addEventListener('submit', async (e) => {
     body.invite_code = inviteCode;
   }
 
+  if (savedTicket()) {
+    body.ticket_code = savedTicket();
+  }
+
   try {
     const res = await fetch('/api/rsvp/' + encodeURIComponent(slug), {
       method: 'POST',
@@ -164,6 +181,10 @@ rsvpForm.addEventListener('submit', async (e) => {
       : 'Thank you! Your RSVP (' + data.status + ') was saved.';
 
 // a "yes" brings a QR image, no or maybe brings null, so the QR disappears
+    if (data.ticket) {
+      try { localStorage.setItem(ticketKey, data.ticket); } catch (e) { /* private mode */ }
+      showTicketLink(data.ticket, 'Your ticket page. Save this link: it shows your QR and lets you change your answer.');
+    }
     if (data.qr) {
       qrImage.src = data.qr;
       qrBox.hidden = false;

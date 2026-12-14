@@ -51,7 +51,15 @@ async function load() {
       go.textContent = 'View event page';
       tools.append(go);
 
-      card.append(pill, title, when, tools);
+      card.append(pill, title, when);
+      const img = qrImage(it.qr);
+      const form = changeForm(it, '/api/me/rsvps/' + it.guest_id, (data) => {
+        const extra = data.plus_one_count > 0 ? ' (+' + data.plus_one_count + ')' : '';
+        pill.textContent = 'Your answer: ' + ANSWER[data.status] + extra;
+        pill.className = data.status === 'yes' ? 'pill' : 'pill private';
+        setQr(img, data.qr);
+      });
+      card.append(img, form, tools);
       list.append(card);
     }
   } catch (err) {
