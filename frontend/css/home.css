@@ -58,3 +58,48 @@
 }
 
 @media (max-width: 640px) { .chip { display: none; } }
+
+/* bold pass: same colours and words, much stronger hierarchy */
+.h-hero { min-height: 78vh; padding: 48px 0; }
+.h-title { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; letter-spacing: -.035em; }
+.h-title span { background: none; color: var(--green); }
+.h-text .lead { font-size: 1.25rem; }
+.h-hero .btn { padding: 15px 28px; font-size: 1.05rem; }
+
+.h-sec { margin-top: 88px; }
+.h-sec .section-title { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -.03em; text-align: left; margin-bottom: 8px; }
+.h-sec .section-sub { text-align: left; font-size: 1.1rem; margin-left: 0; }
+
+/* one large wedding photo, three smaller around it */
+.photos { grid-template-columns: 2fr 1fr 1fr; grid-auto-rows: 220px; }
+.photo { height: auto; }
+.p-wedding { grid-row: span 2; }
+.p-campus { grid-column: span 2; }
+.photo span { font-size: 1.4rem; }
+.p-wedding span { font-size: 2.4rem; }
+
+/* steps: big numbers on a line instead of four equal boxes */
+.steps { grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.steps .tile { background: none; border: 0; border-top: 3px solid var(--lilac); border-radius: 0; box-shadow: none; padding: 20px 0 0; }
+.steps .tile:last-child { border-top-color: var(--green); }
+.steps .num { background: none; box-shadow: none; width: auto; height: auto; justify-content: start; color: var(--lilac); font-size: 4.5rem; font-weight: 800; line-height: 1; }
+.steps .tile:last-child .num { color: var(--green); }
+.steps h3 { font-size: 1.5rem; }
+
+/* closing block: solid lilac, the loudest moment after the hero */
+.h-cta { margin-top: 96px; padding: 72px 24px; border: 0; box-shadow: none; background: var(--lilac); color: var(--bg); }
+.h-cta h2 { color: var(--bg); font-size: clamp(2rem, 4.5vw, 3.4rem); line-height: 1.05; letter-spacing: -.03em; }
+.h-cta p { color: var(--bg); font-size: 1.15rem; }
+.h-cta .btn, .h-cta .hero-actions .btn:first-child { background: var(--bg); color: var(--ink); box-shadow: none; }
+.h-cta .btn.ghost { background: transparent; color: var(--bg); border: 2px solid var(--bg); }
+
+@media (max-width: 860px) {
+  .h-hero { min-height: 0; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .photos { grid-template-columns: 1fr 1fr; grid-auto-rows: 170px; }
+  .p-wedding { grid-row: auto; grid-column: span 2; }
+}
+@media (max-width: 480px) {
+  .steps { grid-template-columns: 1fr; }
+  .p-wedding span { font-size: 1.8rem; }
+}
