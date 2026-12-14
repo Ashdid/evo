@@ -202,6 +202,96 @@ router.put('/:id', async (req, res) => {
     res.status(500).json({ error: 'Could not update event' });
   }
 });
+// ---- Check-in staff: the host adds the emails of people who may check guests in for THIS event ----
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_STAFF = 20;
+
+// Is this event owned by the logged-in host? Returns the host id, or sends the error and returns null.
+async function ownEvent(req, res) {
+  const hostId = req.session && req.session.userId;
+  if (!hostId) {
+    res.status(401).json({ error: 'Please log in' });
+    return null;
+  }
+  const [rows] = await db.query('SELECT id FROM Events WHERE id = ? AND host_id = ?', [req.params.id, hostId]);
+  if (rows.length === 0) {
+    res.status(404).json({ error: 'Event not found' });
+    return null;
+  }
+  return hostId;
+}
+
+// GET /api/events/:id/staff  -> the staff emails of this event (host only)
+router.get('/:id/staff', async (req, res) => {
+  try {
+    if (!(await ownEvent(req, res))) return;
+    const [rows] = await db.query(
+      `SELECT es.id, es.email, es.added_at, u.name
+       FROM EventStaff es
+       LEFT JOIN Users u ON u.email = es.email
+       WHERE es.event_id = ?
+       ORDER BY es.added_at, es.id`,
+      [req.params.id]
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error('List staff error:', err.message);
+    res.status(500).json({ error: 'Could not load staff' });
+  }
+});
+
+// POST /api/events/:id/staff  -> add an email as check-in staff (host only)
+router.post('/:id/staff', async (req, res) => {
+  try {
+    const hostId = await ownEvent(req, res);
+    if (!hostId) return;
+
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!EMAIL_PATTERN.test(email) || email.length > 150) {
+      return res.status(400).json({ error: 'Please enter a valid email address' });
+    }
+
+    // the host can already check in, so adding the host's own email is pointless
+    const [self] = await db.query('SELECT id FROM Users WHERE id = ? AND email = ?', [hostId, email]);
+    if (self.length > 0) {
+      return res.status(400).json({ error: 'You are the host of this event, so you can already check guests in' });
+    }
+
+    const [count] = await db.query('SELECT COUNT(*) AS total FROM EventStaff WHERE event_id = ?', [req.params.id]);
+    if (count[0].total >= MAX_STAFF) {
+      return res.status(400).json({ error: 'You can add at most ' + MAX_STAFF + ' staff to one event' });
+    }
+
+    try {
+      const [result] = await db.query('INSERT INTO EventStaff (event_id, email) VALUES (?, ?)', [req.params.id, email]);
+      res.status(201).json({ id: result.insertId, email });
+    } catch (err) {
+      if (err.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({ error: 'This email is already staff for this event' });
+      }
+      throw err;
+    }
+  } catch (err) {
+    console.error('Add staff error:', err.message);
+    res.status(500).json({ error: 'Could not add staff' });
+  }
+});
+
+// DELETE /api/events/:id/staff/:staffId  -> remove one staff email (host only)
+router.delete('/:id/staff/:staffId', async (req, res) => {
+  try {
+    if (!(await ownEvent(req, res))) return;
+    const [result] = await db.query('DELETE FROM EventStaff WHERE id = ? AND event_id = ?', [req.params.staffId, req.params.id]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Staff entry not found' });
+    }
+    res.json({ message: 'Removed' });
+  } catch (err) {
+    console.error('Remove staff error:', err.message);
+    res.status(500).json({ error: 'Could not remove staff' });
+  }
+});
+
 // GET /api/events/:id/entry-log  -> who was scanned at the entrance (host only)
 router.get('/:id/entry-log', async (req, res) => {
   const hostId = req.session && req.session.userId;

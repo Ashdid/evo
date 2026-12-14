@@ -67,11 +67,23 @@
       <p id="ann-message"></p>
     </section>
 
+    <section id="staff-box" hidden>
+      <h2>Check-in staff (this event only)</h2>
+      <p class="hint">Add the email of a person who will check guests in at this event. They need an EvO account with this email. They can check guests in at this event only.</p>
+      <form id="staff-form">
+        <label>Staff email <input type="email" id="staff-email" maxlength="150" required></label>
+        <button type="submit">Add staff</button>
+      </form>
+      <div id="staff-list"></div>
+      <p id="staff-message"></p>
+    </section>
+
     <p><button type="button" id="delete-event-btn" class="secondary" hidden>Delete this event</button></p>
     <p id="message"></p>
   </main>
   <script src="/js/manage-event.js"></script>
   <script src="/js/extras-manage.js"></script>
   <script src="/js/announcements-manage.js"></script>
+  <script src="/js/staff-manage.js"></script>
 </body>
 </html>
