@@ -2,6 +2,8 @@ const express = require('express');
 const db = require('../config/db');
 const { requireLogin } = require('../middleware/auth');
 
+const { checkAnswer, changeAnswer, ensureQr } = require('./rsvp');
+
 const router = express.Router();
 router.use(requireLogin); // everything here is about the logged-in person
 
@@ -28,7 +30,7 @@ router.get('/summary', async (req, res) => {
 router.get('/rsvps', async (req, res) => {
   try {
     const [rows] = await db.query(
-      `SELECT g.id AS guest_id, e.id AS event_id, e.title, e.event_date, e.venue_name, e.share_slug,
+      `SELECT g.id AS guest_id, r.id AS rsvp_id, e.id AS event_id, e.title, e.event_date, e.venue_name, e.share_slug,
               r.status, r.plus_one_count
        FROM Guests g
        JOIN Events e ON e.id = g.event_id
@@ -37,10 +39,36 @@ router.get('/rsvps', async (req, res) => {
        ORDER BY e.event_date DESC`,
       [req.session.userId]
     );
+    for (const row of rows) {
+      row.qr = row.status === 'yes' ? await ensureQr(row.rsvp_id) : null;
+    }
     res.json(rows);
   } catch (err) {
     console.error('My RSVPs error:', err.message);
     res.status(500).json({ error: 'Could not load your RSVPs' });
+  }
+});
+
+// PUT /api/me/rsvps/:guestId  -> change my own answer while logged in
+router.put('/rsvps/:guestId', async (req, res) => {
+  const { status, plus_one_count } = req.body;
+  const plusOnes = plus_one_count === undefined ? 0 : Number(plus_one_count);
+  const problem = checkAnswer(status, plusOnes);
+  if (problem) return res.status(400).json({ error: problem });
+  try {
+    const [rows] = await db.query(
+      'SELECT g.user_id, r.id AS rsvp_id FROM Guests g JOIN RSVPs r ON r.guest_id = g.id WHERE g.id = ?',
+      [req.params.guestId]
+    );
+    if (rows.length === 0) return res.status(404).json({ error: 'RSVP not found' });
+    if (rows[0].user_id !== req.session.userId) {
+      return res.status(403).json({ error: 'This RSVP belongs to another account' });
+    }
+    const qr = await changeAnswer(rows[0].rsvp_id, status, plusOnes);
+    res.json({ status, plus_one_count: plusOnes, qr });
+  } catch (err) {
+    console.error('Change RSVP error:', err.message);
+    res.status(500).json({ error: 'Could not change your answer' });
   }
 });
 

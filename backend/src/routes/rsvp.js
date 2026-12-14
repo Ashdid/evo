@@ -32,8 +32,74 @@ async function removeQr(rsvpId) {
   await db.query('DELETE FROM QRCodes WHERE rsvp_id = ? AND is_used = 0', [rsvpId]);
 }
 
-// POST /api/rsvp/:slug  -> a guest RSVPs to an event (name + email, no login)
-// the same email can send it again to change the answer
+// returns an error text, or null when the answer is fine
+function checkAnswer(status, plusOnes) {
+  if (!VALID_STATUS.includes(status)) return 'status must be yes, no or maybe';
+  if (!Number.isInteger(plusOnes) || plusOnes < 0 || plusOnes > 5) {
+    return 'plus_one_count must be a whole number from 0 to 5';
+  }
+  return null;
+}
+
+// save a new answer and return the QR image (null for no or maybe)
+async function changeAnswer(rsvpId, status, plusOnes) {
+  await db.query('UPDATE RSVPs SET status = ?, plus_one_count = ? WHERE id = ?', [status, plusOnes, rsvpId]);
+  if (status === 'yes') return ensureQr(rsvpId);
+  await removeQr(rsvpId);
+  return null;
+}
+
+// find the RSVP that belongs to a secret ticket code
+async function findTicket(code) {
+  if (!/^[0-9a-f]{32}$/.test(code)) return null;
+  const [rows] = await db.query(
+    `SELECT g.name, r.id AS rsvp_id, r.status, r.plus_one_count,
+            e.title, e.event_date, e.venue_name, e.share_slug, q.is_used
+     FROM Guests g
+     JOIN RSVPs r ON r.guest_id = g.id
+     JOIN Events e ON e.id = g.event_id
+     LEFT JOIN QRCodes q ON q.rsvp_id = r.id
+     WHERE g.ticket_code = ?`,
+    [code]
+  );
+  return rows[0] || null;
+}
+
+const DEAD_TICKET = 'This ticket link does not work. If you have an account, log in and open My RSVPs.';
+
+// GET /api/rsvp/ticket/:code  -> what the ticket page shows
+router.get('/ticket/:code', async (req, res) => {
+  try {
+    const ticket = await findTicket(req.params.code);
+    if (!ticket) return res.status(404).json({ error: DEAD_TICKET });
+    const { rsvp_id, is_used, ...shown } = ticket;
+    const qr = ticket.status === 'yes' ? await ensureQr(rsvp_id) : null;
+    res.json({ ...shown, used: Boolean(is_used), qr });
+  } catch (err) {
+    console.error('Ticket error:', err.message);
+    res.status(500).json({ error: 'Could not load the ticket' });
+  }
+});
+
+// PUT /api/rsvp/ticket/:code  -> change the answer with the secret link
+router.put('/ticket/:code', async (req, res) => {
+  const { status, plus_one_count } = req.body;
+  const plusOnes = plus_one_count === undefined ? 0 : Number(plus_one_count);
+  const problem = checkAnswer(status, plusOnes);
+  if (problem) return res.status(400).json({ error: problem });
+  try {
+    const ticket = await findTicket(req.params.code);
+    if (!ticket) return res.status(404).json({ error: DEAD_TICKET });
+    const qr = await changeAnswer(ticket.rsvp_id, status, plusOnes);
+    res.json({ status, plus_one_count: plusOnes, qr });
+  } catch (err) {
+    console.error('Ticket change error:', err.message);
+    res.status(500).json({ error: 'Could not change your answer' });
+  }
+});
+
+// POST /api/rsvp/:slug  -> a guest RSVPs to an event (name + email, login optional)
+// only the owner (ticket code or linked account) can send it again
 router.post('/:slug', async (req, res) => {
   const { name, email, status, plus_one_count, invite_code } = req.body;
   const plusOnes = plus_one_count === undefined ? 0 : Number(plus_one_count);
@@ -70,51 +136,54 @@ router.post('/:slug', async (req, res) => {
       }
     }
 
-    // find this guest by email for this event, or create the guest
-    let guestId;
+    const userId = req.session.userId || null;
+
+    // find this guest by email for this event
     const [guests] = await db.query(
-      'SELECT id FROM Guests WHERE event_id = ? AND email = ?',
+      'SELECT id, user_id, ticket_code FROM Guests WHERE event_id = ? AND email = ?',
       [event.id, guestEmail]
     );
+
     if (guests.length > 0) {
-      guestId = guests[0].id;
-      await db.query('UPDATE Guests SET name = ? WHERE id = ?', [guestName, guestId]);
-    } else {
-      const [created] = await db.query(
-        'INSERT INTO Guests (event_id, user_id, name, email) VALUES (?, NULL, ?, ?)',
-        [event.id, guestName, guestEmail]
-      );
-      guestId = created.insertId;
-    }
-
-    // one RSVP per guest: a second answer updates the first one
-    const [existing] = await db.query('SELECT id FROM RSVPs WHERE guest_id = ?', [guestId]);
-    if (existing.length > 0) {
-      await db.query(
-        'UPDATE RSVPs SET status = ?, plus_one_count = ? WHERE id = ?',
-        [status, plusOnes, existing[0].id]
-      );
-            let qr = null;
-      if (status === 'yes') {
-        qr = await ensureQr(existing[0].id);
-      } else {
-        await removeQr(existing[0].id);
+      const guest = guests[0];
+      const byAccount = userId !== null && guest.user_id === userId;
+      const byTicket = guest.ticket_code !== null && req.body.ticket_code === guest.ticket_code;
+      if (!byAccount && !byTicket) {
+        if (userId !== null && guest.user_id !== null) {
+          return res.status(403).json({ error: 'This RSVP belongs to another account' });
+        }
+        return res.status(409).json({
+          error: 'This email already has an RSVP. Use your ticket link or log in to change it.'
+        });
       }
-      return res.json({ id: existing[0].id, status, plus_one_count: plusOnes, updated: true, qr });
+      const [existing] = await db.query('SELECT id FROM RSVPs WHERE guest_id = ?', [guest.id]);
+      await db.query('UPDATE Guests SET name = ? WHERE id = ?', [guestName, guest.id]);
+      const qr = await changeAnswer(existing[0].id, status, plusOnes);
+      return res.json({
+        id: existing[0].id, status, plus_one_count: plusOnes, updated: true, qr,
+        ticket: byAccount ? null : guest.ticket_code
+      });
     }
 
+    // new guest: link to the account when logged in (one row per account per event),
+    // otherwise give a secret ticket code
+    let ownerId = userId;
+    if (ownerId !== null) {
+      const [mine] = await db.query('SELECT id FROM Guests WHERE event_id = ? AND user_id = ?', [event.id, ownerId]);
+      if (mine.length > 0) ownerId = null;
+    }
+    const ticket = ownerId === null ? crypto.randomBytes(16).toString('hex') : null;
+    const [created] = await db.query(
+      'INSERT INTO Guests (event_id, user_id, name, email, ticket_code) VALUES (?, ?, ?, ?, ?)',
+      [event.id, ownerId, guestName, guestEmail, ticket]
+    );
     const [result] = await db.query(
       'INSERT INTO RSVPs (guest_id, status, plus_one_count) VALUES (?, ?, ?)',
-      [guestId, status, plusOnes]
+      [created.insertId, status, plusOnes]
     );
+    const qr = status === 'yes' ? await ensureQr(result.insertId) : null;
 
-      let qr = null;
-    if (status === 'yes') {
-      qr = await ensureQr(result.insertId);
-    }
-
-    res.status(201).json({ id: result.insertId, status, plus_one_count: plusOnes, updated: false, qr });
-    
+    res.status(201).json({ id: result.insertId, status, plus_one_count: plusOnes, updated: false, qr, ticket });
   } catch (err) {
     console.error('RSVP error:', err.message);
     res.status(500).json({ error: 'Could not save RSVP' });
@@ -370,3 +439,7 @@ router.get('/event/:eventId/export.csv', async (req, res) => {
 });
 
 module.exports = router;
+// also used by /api/me
+router.checkAnswer = checkAnswer;
+router.changeAnswer = changeAnswer;
+router.ensureQr = ensureQr;
