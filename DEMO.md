@@ -14,7 +14,7 @@ All the links we show our faculty, grouped by member. Fill in the blanks (marked
    git checkout main
    git pull
    ```
-3. Database up to date? Follow `database-update-guide.md` once. It checks which updates your database still needs.
+3. Database up to date? A new database: import `database/schema.sql`. An older one: run the SQL under section 8 once.
 4. Start the server (inside `backend/`):
    ```bash
    cd backend
@@ -29,23 +29,8 @@ Database tool: http://localhost/phpmyadmin (database `evo`)
 
 ---
 
-## 2. Demo data (fill in after you create the demo events)
 
-The share code and event id are different on every laptop, so write yours here.
-
-| Item | Value |
-|---|---|
-| Public event share code | ____ |
-| Public event id (number) | ____ |
-| Private event share code | ____ |
-| Private event invite code | ____ |
-| Private event id (number) | ____ |
-
-Log in with your own host account. Do not write passwords in this file.
-
----
-
-## 3. Pages to open, by member
+## 2. Pages to open, by member
 
 ### Member 1: Authentication (Karniz Fatema Neela)
 
@@ -56,7 +41,8 @@ Log in with your own host account. Do not write passwords in this file.
 | Who is logged in (after login) | http://localhost:3000/api/auth/me |
 | Users table with hashed passwords | phpMyAdmin, `evo`, `Users`, Browse |
 | Login attempts table | phpMyAdmin, `evo`, `LoginAttempts`, Browse |
-| Staff check-in page (when built) | ____ |
+| Staff area, then check-in | http://localhost:3000/staff.html and http://localhost:3000/checkin.html?event=`<event id>` |
+| Role page (after login) | http://localhost:3000/choose-role.html |
 
 ### Member 2: Event Management (Ashfaq Habib Zadid)
 
@@ -78,6 +64,8 @@ Log in first. Creating and managing an event needs a login.
 | What it shows | Link |
 |---|---|
 | RSVP form (name and email) | At the bottom of the event page: http://localhost:3000/e/`<share code>` |
+| Ticket page (no-login guest) | The link shown after the RSVP: `/ticket.html?code=...` |
+| My RSVPs (logged in) | http://localhost:3000/my-rsvps.html |
 | QR code shown after a "yes" | Same event page, right after sending the RSVP with "Yes" |
 | Host dashboard (counts, headcount, arrived vs. RSVP'd, VIP guests, guest list with search and filter, VIP form, CSV download) | http://localhost:3000/dashboard.html?event=`<event id>` |
 | Guests table (name, email, VIP columns) | phpMyAdmin, `evo`, `Guests`, Browse |
@@ -88,18 +76,16 @@ Note: the dashboard address uses the event's **number id**, not the share code. 
 
 ### QR Check-in (shared by Members 1, 2 and 3, work of Member 4)
 
-Not built yet. Add the links here when the pages exist.
-
 | What it shows | Link |
 |---|---|
-| QR code shown to the guest after a "yes" RSVP (Member 3) | The event page: http://localhost:3000/e/`<share code>` (RSVP "Yes") |
-| Staff check-in page (Member 1) | ____ |
-| Entry log with the scans (Member 2) | http://localhost:3000/entry-log.html?event=`<event id>` |
-| Arrived vs. RSVP'd on the dashboard (Member 3) | http://localhost:3000/dashboard.html?event=`<event id>` |
+| QR code after a "yes" RSVP | Event page, ticket page or My RSVPs |
+| Staff check-in page | http://localhost:3000/checkin.html?event=`<event id>` |
+| Entry log with the scans | http://localhost:3000/entry-log.html?event=`<event id>` |
+| Arrived vs. RSVP'd | http://localhost:3000/dashboard.html?event=`<event id>` |
 
 ---
 
-## 4. API routes (for Thunder Client demos)
+## 3. API routes (for Thunder Client demos)
 
 | Member | Method | Address | What it does |
 |---|---|---|---|
@@ -118,15 +104,22 @@ Not built yet. Add the links here when the pages exist.
 | 2 | PUT, DELETE | `/api/extras/:extraId` | Change or delete a block |
 | 2 | GET, POST | `/api/announcements/event/:eventId` | List or post announcements |
 | 2 | DELETE | `/api/announcements/:id` | Delete an announcement |
-| 3 | POST | `/api/rsvp/:slug` | RSVP with name and email (the same email updates the answer; a "yes" returns the QR image) |
+| 3 | POST | `/api/rsvp/:slug` | RSVP with name and email (an existing email is refused unless its owner is logged in; a "yes" returns the QR image) |
 | 3 | GET | `/api/rsvp/event/:eventId/dashboard` | RSVP counts, headcount, arrived vs. RSVP'd, VIP guests (host login needed) |
 | 3 | GET | `/api/rsvp/event/:eventId/guests` | Guest list for the host, with `?status=yes` filter and `?search=` by name or email (login needed) |
 | 3 | PUT | `/api/rsvp/event/:eventId/guests/:guestId/vip` | Host sets a guest's VIP title, table number and notes (login needed) |
 | 3 | GET | `/api/rsvp/event/:eventId/export.csv` | Host downloads the guest list as a CSV file (login needed) |
+| 3 | GET, PUT | `/api/rsvp/ticket/:code` | View or change an RSVP with the ticket code |
+| Shared | GET | `/api/me/summary`, `/api/me/rsvps`, `/api/me/staff-events` | Role page, My RSVPs, staff area |
+| Shared | PUT | `/api/me/rsvps/:guestId` | Change my own RSVP while logged in |
+| 2 | GET, POST | `/api/events/:id/staff` | List or add check-in staff |
+| 2 | DELETE | `/api/events/:id/staff/:staffId` | Remove staff |
+| 1 | POST | `/api/checkin` | Check a code at the entrance |
+| 1 | GET | `/api/admin/logs` | Login attempts (admin only, no screen) |
 
 ---
 
-## 5. GitHub links (replace `YOUR-USERNAME` with the owner of the repo)
+## 4. GitHub links
 
 | What it shows | Link |
 |---|---|
@@ -143,26 +136,29 @@ Each member's GitHub username:
 
 | Member | GitHub username |
 |---|---|
-| 1 | ____ |
-| 2 | ____ |
-| 3 | ____ |
+| 1 | https://github.com/neelafatema|
+| 2 | https://github.com/Ashdid|
+| 3 | https://github.com/Marifa21 |
 
 ---
 
-## 6. Suggested demo order (about 12 minutes)
+## 5. Suggested demo order (about 12 minutes)
 
-1. **Setup:** health check, then the GitHub repo and `PROGRESS.md`.
-2. **Member 1:** register, log in, `/api/auth/me`, then the hashed password in `Users`.
-3. **Member 2:** stay logged in. Create a public event on the short form. On the manage page add venue info, one Extras block and one announcement. Open the share link to show the venue, extras, announcements and countdown. Then create a private event: open its link without the code (code box), then with the code. Open `/e/abc` for "Event not found".
-4. **Member 3:** RSVP "Yes" from the event page with a name and email, and show the QR. Send again with the same email and "Maybe" to show the answer updates and the QR disappears. Log in as the host and open the dashboard for the counts, arrived vs. RSVP'd and the guest list. Use the search box and the Yes / No / Maybe filter, mark a guest as VIP with the "Edit VIP" button, and download the guest list as CSV.
-5. **QR check-in** (when it is built): RSVP "yes" shows the QR, staff check the code, the entry log shows the scan, and the dashboard shows arrived vs. RSVP'd.
-6. **GitHub:** each member shows their own commits and merged Pull Requests.
+Use a normal window for the host and staff, and a private window for the guest.
 
-Every member should be ready to explain their own code and answer questions about any part of the project.
+1. **Setup:** health check, GitHub repo, `PROGRESS.md`, home page.
+2. **Member 1:** register, show the role page, show the hashed password in `Users`.
+3. **Member 2:** create a private event (try a past date first). Add venue info, one Extras block, one announcement and one staff email.
+4. **Member 3:** in the private window, open the link, enter the invite code, RSVP "Yes", open the ticket page. Send the form again with the same email to show it is refused.
+5. **QR check-in:** log in as the staff account, open the staff area, scan the QR with a phone camera app (or copy the code), paste it and check in. Do it again to show "already used".
+6. **Host:** entry log, then dashboard (counts, arrived vs. RSVP'd, search, VIP, CSV).
+7. **GitHub:** show commits and merged Pull Requests.
+
+Every member should be able to explain any part of the project.
 
 ---
 
-## 7. If something breaks
+## 6. If something breaks
 
 | Problem | Fix |
 |---|---|
@@ -170,8 +166,10 @@ Every member should be ready to explain their own code and answer questions abou
 | `/api/health` says "not connected" | MySQL is not started in XAMPP. |
 | `Cannot GET` on a page | Old server copy running. Run `taskkill /F /IM node.exe`, then `npm start`. |
 | "Please log in" | Log in at `login.html` using `localhost`, then try again. A server restart logs everyone out. |
-| Event page shows an error or "Could not load event" | The `Announcements` table is missing. Follow `database-update-guide.md`. |
-| "Could not save RSVP" | The `Guests` table update is missing. Follow `database-update-guide.md`. |
+| Event page shows an error or "Could not load event" | The `Announcements` table is missing. Import `database/schema.sql` into a new database. |
+| "Could not save RSVP" | The database is old. See section 8. |
 | Dashboard sends you to the login page | You are not logged in (or the server was restarted). Log in at `login.html` (using `localhost`) as the host of that event, then open the dashboard again. |
 | Dashboard says "Only the host can see this" | You are logged in as someone who is not the host of this event. Log in as the host. |
 | Dashboard shows an error | Use the event's number id, not the share code, and check MySQL is on. |
+
+---

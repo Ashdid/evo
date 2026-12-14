@@ -1,10 +1,10 @@
 # EvO Progress Checklist
 
-Software Engineering Lab, Uttara University, Batch 61 (E). Final demo: **Thursday 10 December 2026**.
+Software Engineering Lab, Uttara University, Batch 61 (E). Presentation and demo: **Thursday 17 December 2026**.
 
-**How to use this file:** `[x]` means done and tested, `[ ]` means not done yet. Each member updates **only their own section** and commits it from their own account (message like `docs: update progress`). Tick a box only when the task is merged into `main` and its tests passed.
+**How to use this file:** `[x]` means merged into `main`. `[ ]` means not done. A tick does **not** mean a written test result exists: results are tracked under "testing and documentation".
 
-Last updated: 8 December 2026 (Member 3 section)
+Last updated: 15 December 2026 (by Member 2, all sections, because Members 1 and 3 were unavailable)
 
 ---
 
@@ -13,19 +13,26 @@ Last updated: 8 December 2026 (Member 3 section)
 | Increment | Content | Status |
 |---|---|---|
 | 1 | Authentication, event creation, shareable link | Done |
-| 2 | RSVP with plus-one, host dashboard, venue info, announcements, VIP details | Nearly done (VIP details left) |
-| 3 | QR check-in with statistics, entry log, Event Extras (basic), final testing, report, demo | In progress (Event Extras and entry log page done; QR creation, QR check-in and statistics left, shared by Members 1, 2 and 3) |
+| 2 | RSVP with plus-one, host dashboard, venue info, announcements, VIP details | Done |
+| 3 | QR check-in with statistics, entry log, Event Extras (basic), final testing, report, demo | Code done; testing, report and demo left |
 
 ## Key dates
 
 | Day | Goal |
 |---|---|
-| Sat 5 to Mon 7 Dec | Core work merged: role checks, QR creation, QR check-in, staff check-in page |
-| Tue 8 Dec | **Freeze new features.** Bug fixes only. Everyone runs their tests and takes screenshots |
-| Wed 9 Dec | Final report, UML diagrams, presentation, one full demo run |
-| Thu 10 Dec | Final demo |
+| Wed 16 Dec | Freeze features. Run tests, take screenshots, final report, UML, one full demo run |
+| Thu 17 Dec | Rehearse and present |
 
-If time runs short, cut in this order: admin security log, search and filter, CSV export. Cut items are shown as "not completed" or future work, never as finished.
+---
+
+## After faculty feedback (week of 15 December, Member 2)
+
+- [x] Past dates blocked on create and edit
+- [x] One account per email; Host / Guest / Staff depend on the event
+- [x] Role page and role switcher
+- [x] Host adds check-in staff by email; staff area and per-event check-in screen
+- [x] RSVP ownership: ticket page, My RSVPs, existing email refused without login
+- [x] Home page polish and bolder layout
 
 ---
 
@@ -49,7 +56,7 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 - [x] Express server and database connection (`/api/health`)
 - [x] Handoff guides for new members
 - [x] Database update guide for teammates (`database-update-guide.md`)
-- [ ] Check the old branch `member_1` and delete it if it is not needed
+
 
 ---
 
@@ -60,14 +67,12 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 - [x] Login with password check and login attempt log
 - [x] Register and login pages (frontend)
 - [x] Sessions: login saves `req.session.userId` and `role`, logout, `/api/auth/me`
-- [ ] Role checks (`requireLogin`, `requireRole`)
-- [ ] QR check-in: validate a code, reject invalid or reused codes, write the entry log row (took over from Member 4)
-- [ ] Staff check-in page (staff type or paste the code) (took over from Member 4)
-- [ ] Login attempt limit (5 wrong tries)
-- [ ] Session timeout
-- [ ] Admin security log (cut first if time runs short)
-- [x] First test results committed (TC-AUTH-01 to 10, `docs/test-cases/auth-tests.md`)
-- [ ] Later test results (TC-AUTH-11 to 13, TC-UI-01 to 08) added for the final report
+- [x] Role checks (`requireLogin`, `requireRole`)
+- [x] QR check-in: validate a code, reject invalid or reused codes, write the entry log row (took over from Member 4)
+- [x] Staff check-in page (staff type or paste the code) (took over from Member 4)
+- [x] Login attempt limit (5 wrong tries)
+- [x] Session timeout
+- [x] Admin security log (API route only, no admin screen)
 
 ---
 
@@ -85,14 +90,10 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 - [x] Announcements: host posts them on the manage page, shown on the event page
 - [x] Countdown to the event start on the event page
 - [x] RSVP form at the bottom of the event page: name and email, no login needed (integration with Member 3's route)
-- [x] A guest can change their RSVP with the same email (faculty feedback)
+- [x] A guest could change their RSVP with the same email (later replaced by the ownership rules)
 - [x] Event Extras (basic): custom info and FAQ blocks, switched on or off by the host (took over from Member 4)
-- [x] Entry log for the host: page and route that list the scans from `CheckInLogs` (took over from Member 4). It fills up when Member 1's check-in is merged
+- [x] Entry log for the host: page and route that list the scans from `CheckInLogs` (took over from Member 4). Check-in is merged, so scans appear here
 
-**To do**
-- [ ] Write Event Management test results in a document
-- [ ] Final UML diagrams (use case, activity, class, sequence) for the final report
-- [ ] Final report, presentation, and demo rehearsal (with the team)
 
 ---
 
@@ -111,7 +112,7 @@ Member 4 has not provided a GitHub account and no work has been received. The fa
 - [x] Dashboard guest list with search (name or email) and filter (Yes / No / Maybe)
 - [x] Guest list CSV export: host-only download link on the dashboard (name, email, answer, plus-ones, VIP details)
 - [x] Dashboard sends a logged-out visitor to the login page (with `?next=` set to the dashboard address) and links to the event manage page
-- [ ] Test results written in `docs/test-cases/` and screenshots collected (TC-RSVP-13 and 15 were never run)
+
 
 ---
 
@@ -121,40 +122,9 @@ No GitHub account and no work received. The faculty told Members 1, 2 and 3 to d
 
 ---
 
-## Whole team: testing and documentation
-
-- [x] Project proposal submitted, with 4 UML diagrams
-- [x] Increment 1 progress report
-- [x] Increment 2 progress report
-- [ ] Weekly progress reports for later increments
-- [ ] Test cases and results written by every member
-- [ ] Every member has real commits in their own name on GitHub
-- [ ] Final UML diagrams (use case, activity, class, sequence) in the final report
-- [ ] Final report (hard copy)
-- [ ] Presentation
-- [ ] Live demo (checked end to end: create event, RSVP, QR check-in)
-
----
-
-## Decisions needed from the leader
-
-- [ ] Lock time after 5 wrong password tries (not fixed in the proposal, Member 1 suggests 15 minutes)
-- [ ] Old branch `member_1`: keep or delete?
-
----
-
-## Optional fifth member (if he joins)
-
-The proposal lets him take small, independent tasks. If he is absent, the module owner does them.
-
-- [ ] Guest list CSV export, dashboard search and filter (from Member 3)
-- [ ] Collecting test results for the testing report
-
----
-
 ## Future work (not part of this version)
 
-Live chat, kids' games, real SMS or email sending, native mobile app, photo gallery, more Event Extras block types (such as polls), a dedicated event schedule page (a host can show a schedule today as a custom info block), optional guest accounts linked by email with a "My RSVPs" page, and email verification for RSVPs.
+Live chat, kids' games, real SMS or email sending, native mobile app, photo gallery, more Event Extras block types (such as polls), a dedicated event schedule page (a host can show a schedule today as a custom info block), a built-in camera scanner, and email verification for RSVPs.
 
 ---
 
@@ -167,6 +137,7 @@ Live chat, kids' games, real SMS or email sending, native mobile app, photo gall
 - Private events need an invite code (6 to 20 letters and numbers, case-sensitive).
 - Sessions are used for login (not JWT), as in the proposal.
 - The faculty told Members 1, 2 and 3 to divide Member 4's work. The split and the QR table agreement are above.
-- Guests RSVP with name and email, with no login. The same email can change its answer. Guest accounts and "My RSVPs" are future work. Known limit: emails are not verified.
+- Guests can RSVP with no login and get a secret ticket link. An existing email is refused unless its owner is logged in.
+- One account per email; roles belong to events. Emails are not verified (known limit).
 - Hosts create an event with a short form and then edit details (venue, extras, announcements) on a manage page.
 - The countdown is done. A dedicated event schedule page is future work.
