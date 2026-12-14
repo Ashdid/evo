@@ -100,7 +100,7 @@ button:disabled::after { content: ""; display: inline-block; width: 13px; height
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* messages (empty ones are hidden by p:empty) */
-#message, #status, #error, #rsvp-message, #extras-message, #ann-message, #staff-message, #guest-message, #vip-message, #summary {
+#message, #status, #error, #rsvp-message, #extras-message, #ann-message, #guest-message, #vip-message, #summary {
   padding: 10px 14px; border-radius: 10px; background: rgba(183, 156, 255, .1); border: 1px solid rgba(183, 156, 255, .25); color: var(--ink); font-size: 14px; }
 #error { background: rgba(255, 92, 122, .1); border-color: rgba(255, 92, 122, .35); color: var(--bad); }
 
@@ -168,3 +168,31 @@ tbody tr { transition: background .15s; } tbody tr:hover { background: rgba(183,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* role page */
+.role-head { text-align: center; margin: 44px 0 28px; }
+.role-head h1 { margin: 0 0 10px; font-size: clamp(1.6rem, 4vw, 2.3rem); }
+.role-head .lead { color: var(--muted); margin: 0; }
+.roles { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.role-card { display: block; text-align: center; padding: 32px 22px; color: var(--ink); }
+.role-card:hover { color: var(--ink); }
+.role-card .ico { font-size: 46px; }
+.role-card h3 { margin: 10px 0 6px; font-size: 1.3rem; }
+.role-card .role-count { margin-top: 14px; color: var(--green); font-weight: 700; }
+
+/* role switcher in the top bar */
+.role-switch { position: relative; }
+.role-menu { position: absolute; right: 0; top: calc(100% + 10px); min-width: 230px; padding: 8px; border-radius: 14px; z-index: 30;
+  background: var(--surface); border: 1px solid #34344f; box-shadow: 0 20px 50px rgba(0, 0, 0, .6); }
+.role-menu .menu-title { padding: 6px 12px 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.role-menu a { display: block; padding: 9px 12px; border-radius: 10px; color: var(--ink); }
+.role-menu a:hover { background: var(--raised); color: var(--lilac); }
+.role-menu a.current { background: rgba(183, 156, 255, .14); color: var(--lilac); }
+.role-menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+.role-menu button { width: 100%; }
+
+/* staff check-in screen */
+.ci-count { margin: 4px 0 8px; font-weight: 700; color: var(--green); }
+.bar { height: 10px; border-radius: 99px; background: var(--raised); overflow: hidden; margin-bottom: 18px; }
+.bar span { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--lilac), var(--green)); transition: width .6s; }
+.scan-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.pill.bad { color: var(--bad); background: rgba(255, 92, 122, .1); border-color: rgba(255, 92, 122, .4); }

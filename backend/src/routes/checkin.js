@@ -46,7 +46,7 @@ router.post('/', requireLogin, async (req, res) => {
 
     // find the code, but only if it belongs to a guest of THIS event
     const [rows] = await db.query(
-      `SELECT q.id, q.is_used, r.plus_one_count,
+      `SELECT q.id, q.is_used, q.used_at, r.plus_one_count,
               COALESCE(g.name, u.name) AS guest_name
        FROM QRCodes q
        JOIN RSVPs r ON r.id = q.rsvp_id
@@ -67,7 +67,7 @@ router.post('/', requireLogin, async (req, res) => {
     // 2) already used -> reject
     if (qr.is_used === 1) {
       await writeLog(eventId, qr.id, staffId, 'already_used');
-      return res.status(409).json({ result: 'already_used', error: 'Code already used' });
+      return res.status(409).json({ result: 'already_used', error: 'Code already used', used_at: qr.used_at });
     }
 
     // 3) valid and unused -> mark it used (only if nobody else did it a moment ago)

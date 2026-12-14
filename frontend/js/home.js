@@ -10,8 +10,8 @@
       box.textContent = '';
       const a = document.createElement('a');
       a.className = 'btn';
-      a.href = '/my-events.html';
-      a.textContent = 'Go to My Events';
+      a.href = '/choose-role.html';
+      a.textContent = 'Choose your role';
       box.append(a);
     }
   } catch (err) { /* keep the default buttons */ }
