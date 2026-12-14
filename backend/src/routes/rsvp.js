@@ -99,7 +99,7 @@ router.put('/ticket/:code', async (req, res) => {
 });
 
 // POST /api/rsvp/:slug  -> a guest RSVPs to an event (name + email, login optional)
-// only the owner (ticket code or linked account) can send it again
+// an existing email is refused here, unless its owner is logged in
 router.post('/:slug', async (req, res) => {
   const { name, email, status, plus_one_count, invite_code } = req.body;
   const plusOnes = plus_one_count === undefined ? 0 : Number(plus_one_count);
@@ -147,8 +147,7 @@ router.post('/:slug', async (req, res) => {
     if (guests.length > 0) {
       const guest = guests[0];
       const byAccount = userId !== null && guest.user_id === userId;
-      const byTicket = guest.ticket_code !== null && req.body.ticket_code === guest.ticket_code;
-      if (!byAccount && !byTicket) {
+      if (!byAccount) {
         if (userId !== null && guest.user_id !== null) {
           return res.status(403).json({ error: 'This RSVP belongs to another account' });
         }
@@ -161,7 +160,7 @@ router.post('/:slug', async (req, res) => {
       const qr = await changeAnswer(existing[0].id, status, plusOnes);
       return res.json({
         id: existing[0].id, status, plus_one_count: plusOnes, updated: true, qr,
-        ticket: byAccount ? null : guest.ticket_code
+        ticket: null
       });
     }
 
