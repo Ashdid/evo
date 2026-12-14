@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
@@ -35,6 +34,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/announcements', require('./routes/announcements'));
 app.use('/api/checkin', require('./routes/checkin'));
+app.use('/api/me', require('./routes/me'));
 
 // any address like /e/5cf90320 shows the event page
 app.get('/e/:slug', (req, res) => {

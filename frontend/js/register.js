@@ -33,12 +33,12 @@ form.addEventListener('submit', async (e) => {
     }
 
     // the account is created and the person is already logged in:
-    // go back to the page they came from (only paths on this site), else to My Events
+    // go back to the page they came from (only paths on this site), else to the role page
     const next = new URLSearchParams(window.location.search).get('next');
     if (next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')) {
       window.location.href = next;
     } else {
-      window.location.href = '/my-events.html';
+      window.location.href = '/choose-role.html';
     }
   } catch (err) {
     message.textContent = 'Could not reach the server.';

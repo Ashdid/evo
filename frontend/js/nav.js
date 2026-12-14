@@ -1,5 +1,6 @@
 // Shared top menu bar. Add <script src="/js/nav.js" defer></script> to a page and it appears.
-// It asks /api/auth/me who is logged in and shows the links for that role.
+// One account has three roles (areas): Host, Guest and Staff. The role menu at the top right
+// switches between them. It only changes what you SEE; the server checks every request.
 (async function () {
   let user = null;
   try {
@@ -7,13 +8,27 @@
     if (res.ok) user = await res.json();
   } catch (err) { /* server down: show the logged-out menu */ }
 
-  // links: [text, address]. One account for every role, so every logged-in person sees the same menu;
-  // the pages and the server decide what each person may open.
+  const AREAS = [
+    { label: 'Host', icon: '\u{1F3AA}', home: '/my-events.html',
+      links: [['My Events', '/my-events.html'], ['Create event', '/create-event.html']],
+      pages: ['/my-events.html', '/create-event.html', '/manage-event.html', '/dashboard.html', '/entry-log.html'] },
+    { label: 'Guest', icon: '\u{1F39F}\uFE0F', home: '/my-rsvps.html',
+      links: [['My RSVPs', '/my-rsvps.html']],
+      pages: ['/my-rsvps.html', '/ticket.html'] },
+    { label: 'Staff', icon: '\u2705', home: '/staff.html',
+      links: [['My check-in events', '/staff.html']],
+      pages: ['/staff.html', '/checkin.html'] }
+  ];
+  const current = AREAS.find((a) => a.pages.includes(location.pathname));
+
+  // links in the middle of the bar: [text, address]
   const links = [['Home', '/']];
   if (!user) {
     links.push(['Log in', '/login.html']);
+  } else if (current) {
+    links.push(...current.links);
   } else {
-    links.push(['My Events', '/my-events.html'], ['Create event', '/create-event.html'], ['Check-in', '/checkin.html']);
+    links.push(['Choose role', '/choose-role.html']);
   }
 
   const bar = document.createElement('header');
@@ -39,17 +54,55 @@
   bar.append(nav);
 
   if (user) {
-    const who = document.createElement('span');
-    who.className = 'user-pill';
-    who.textContent = user.name;
+    // role switcher: shows the current role and your name, opens a menu with the three roles and Log out
+    const wrap = document.createElement('div');
+    wrap.className = 'role-switch';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'secondary btn-small role-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.textContent = (current ? current.icon + ' ' + current.label + ' \u00B7 ' : '') + user.name + ' \u25BE';
+
+    const menu = document.createElement('div');
+    menu.className = 'role-menu';
+    menu.hidden = true;
+
+    const title = document.createElement('div');
+    title.className = 'menu-title';
+    title.textContent = 'Switch role';
+    menu.append(title);
+
+    for (const area of AREAS) {
+      const a = document.createElement('a');
+      a.href = area.home;
+      a.textContent = area.icon + ' ' + area.label + (area === current ? ' (current)' : '');
+      if (area === current) a.className = 'current';
+      menu.append(a);
+    }
+    menu.append(document.createElement('hr'));
+
     const out = document.createElement('button');
+    out.type = 'button';
     out.className = 'secondary btn-small';
     out.textContent = 'Log out';
     out.addEventListener('click', async () => {
       await fetch('/api/auth/logout', { method: 'POST' });
       location.href = '/login.html';
     });
-    bar.append(who, out);
+    menu.append(out);
+
+    const setOpen = (open) => {
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    btn.addEventListener('click', () => setOpen(menu.hidden));
+    document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+
+    wrap.append(btn, menu);
+    bar.append(wrap);
   } else {
     const reg = document.createElement('a');
     reg.href = '/register.html';

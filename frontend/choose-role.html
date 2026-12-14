@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose your role - EvO</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/nav.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <section class="role-head">
+      <h1 id="greeting">How do you want to use EvO?</h1>
+      <p class="lead">One account, three roles. Pick one now, and switch any time from the menu at the top right.</p>
+    </section>
+    <div class="grid roles">
+      <a class="tile role-card" href="/my-events.html">
+        <div class="ico">&#127914;</div><h3>Host</h3>
+        <p>Create and manage your events, guest list and entry log.</p>
+        <p class="role-count" id="count-host"></p>
+      </a>
+      <a class="tile role-card" href="/my-rsvps.html">
+        <div class="ico">&#127903;&#65039;</div><h3>Guest</h3>
+        <p>See the events you RSVP'd to.</p>
+        <p class="role-count" id="count-guest"></p>
+      </a>
+      <a class="tile role-card" href="/staff.html">
+        <div class="ico">&#9989;</div><h3>Check-in staff</h3>
+        <p>Check guests in at the entrance of an event.</p>
+        <p class="role-count" id="count-staff"></p>
+      </a>
+    </div>
+  </main>
+  <script src="/js/choose-role.js"></script>
+</body>
+</html>
