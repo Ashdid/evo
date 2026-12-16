@@ -122,7 +122,7 @@ router.post('/:slug', async (req, res) => {
 
   try {
     const [events] = await db.query(
-      'SELECT id, is_private, invite_code FROM Events WHERE share_slug = ?',
+      'SELECT id, host_id, is_private, invite_code FROM Events WHERE share_slug = ?',
       [req.params.slug]
     );
     if (events.length === 0) {
@@ -137,6 +137,11 @@ router.post('/:slug', async (req, res) => {
     }
 
     const userId = req.session.userId || null;
+
+    // the host does not RSVP to their own event while logged in
+    if (userId !== null && userId === event.host_id) {
+      return res.status(400).json({ error: 'You are the host of this event, so you do not need to RSVP' });
+    }
 
     // find this guest by email for this event
     const [guests] = await db.query(
