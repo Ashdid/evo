@@ -113,10 +113,34 @@ async function loadEvent() {
     document.getElementById('announcements-box').hidden = !(data.announcements && data.announcements.length > 0);
     
 
-    // the RSVP form is at the bottom of the page
-    document.getElementById('rsvp-box').hidden = false;
+    if (data.is_host) {
+      // the host does not RSVP: show a note with a link to the manage page instead of the form
+      document.getElementById('host-note').hidden = false;
+      document.getElementById('host-manage-link').href = '/manage-event.html?event=' + data.id;
+    } else {
+      // the RSVP form is at the bottom of the page
+      document.getElementById('rsvp-box').hidden = false;
+      fillFromLogin();
+    }
   } catch (err) {
     document.getElementById('error').textContent = 'Could not reach the server.';
+  }
+}
+
+// a logged-in person gets their own name and email filled in (the email cannot be changed);
+// a person who is not logged in sees empty boxes
+async function fillFromLogin() {
+  try {
+    const res = await fetch('/api/auth/me');
+    if (!res.ok) return;
+    const me = await res.json();
+    document.getElementById('rsvp-name').value = me.name;
+    const emailBox = document.getElementById('rsvp-email');
+    emailBox.value = me.email;
+    emailBox.readOnly = true;
+    document.getElementById('rsvp-hint').hidden = false;
+  } catch (err) {
+    // not logged in or server problem: leave the boxes empty
   }
 }
 
@@ -176,14 +200,19 @@ rsvpForm.addEventListener('submit', async (e) => {
       ? 'Your answer was updated: ' + data.status + '.'
       : 'Thank you! Your RSVP (' + data.status + ') was saved.';
 
-// a "yes" brings a QR image, no or maybe brings null, so the QR disappears
+// a "yes" brings a QR, no or maybe does not
     if (data.ticket) {
       try { localStorage.setItem(ticketKey, data.ticket); } catch (e) { /* private mode */ }
-      showTicketLink(data.ticket, 'Your ticket page. Save this link: it shows your QR and lets you change your answer.');
     }
-    if (data.qr) {
-      qrImage.src = data.qr;
-      qrBox.hidden = false;
+    if (data.status === 'yes') {
+      // the QR lives on the ticket page; a logged-in guest has no secret link, so My RSVPs is their ticket page
+      rsvpMessage.textContent += ' Taking you to your ticket...';
+      const target = data.ticket ? '/ticket.html?code=' + encodeURIComponent(data.ticket) : '/my-rsvps.html';
+      setTimeout(() => { window.location.href = target; }, 700);
+      return;
+    }
+    if (data.ticket) {
+      showTicketLink(data.ticket, 'Your ticket page. Save this link: it lets you change your answer.');
     }
   } catch (err) {
     rsvpMessage.textContent = 'Could not reach the server.';

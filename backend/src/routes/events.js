@@ -89,7 +89,7 @@ router.get('/mine', async (req, res) => {
 router.get('/:slug', async (req, res) => {
   try {
     const [rows] = await db.query(
-      `SELECT id, title, description, event_date, venue_name, address,
+      `SELECT id, host_id, title, description, event_date, venue_name, address,
               directions, wifi_info, is_private, invite_code
        FROM Events WHERE share_slug = ?`,
       [req.params.slug]
@@ -100,7 +100,9 @@ router.get('/:slug', async (req, res) => {
     }
 
     // take the invite code out, so it is never sent to the guest
-    const { invite_code, ...event } = rows[0];
+    const { invite_code, host_id, ...event } = rows[0];
+    // tell the page if the logged-in person is the host (the host id itself is never sent)
+    const isHost = Boolean(req.session.userId) && req.session.userId === host_id;
 
     if (event.is_private) {
       const supplied = req.query.invite_code;
@@ -119,7 +121,7 @@ router.get('/:slug', async (req, res) => {
       'SELECT id, message, created_at FROM Announcements WHERE event_id = ? ORDER BY created_at DESC, id DESC',
       [event.id]
     );
-    res.json({ ...event, extras, announcements });
+    res.json({ ...event, is_host: isHost, extras, announcements });
 
   } catch (err) {
     res.status(500).json({ error: 'Could not load event' });

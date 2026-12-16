@@ -36,6 +36,8 @@
       <button type="submit">Open event</button>
     </form>
 
+    <p id="host-note" hidden>You are the host of this event, so there is no RSVP form for you. <a id="host-manage-link" href="#">Manage this event</a></p>
+
     <section id="rsvp-box" hidden>
       <h2>RSVP</h2>
       <form id="rsvp-form">
@@ -56,6 +58,7 @@
         <p>Your entry QR code. Show it at the entrance:</p>
         <img id="qr-image" alt="Your entry QR code" width="200" height="200">
       </div>
+      <p class="hint" id="rsvp-hint" hidden>You are logged in, so your account name and email are filled in.</p>
       <p class="hint">To change your answer later, use your ticket link or log in.</p>
     </section>
   </main>
